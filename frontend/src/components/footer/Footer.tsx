@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { Dna, Share2, Globe, MessageSquare, Video } from "lucide-react";
+import { Dna } from "lucide-react";
 
 export const Footer: React.FC = () => {
   return (
@@ -24,28 +24,12 @@ export const Footer: React.FC = () => {
           </div>
 
           {/* Nav Links */}
-          <div className="flex flex-wrap items-center gap-6 text-sm font-medium">
+          <nav aria-label="Footer" className="flex flex-wrap items-center gap-6 text-sm font-medium">
             <Link href="/" className="hover:text-emerald-400 transition-colors">Home</Link>
             <Link href="/training" className="hover:text-emerald-400 transition-colors">Training</Link>
             <Link href="/about" className="hover:text-emerald-400 transition-colors">About</Link>
             <Link href="/contact" className="hover:text-emerald-400 transition-colors">Contact</Link>
-          </div>
-
-          {/* Social Icons Placeholders */}
-          <div className="flex items-center gap-4 text-slate-400">
-            <a href="#" className="p-2.5 rounded-lg bg-slate-900 hover:text-emerald-400 hover:bg-slate-800 transition-colors" aria-label="Share">
-              <Share2 className="w-4 h-4" />
-            </a>
-            <a href="#" className="p-2.5 rounded-lg bg-slate-900 hover:text-emerald-400 hover:bg-slate-800 transition-colors" aria-label="Global Network">
-              <Globe className="w-4 h-4" />
-            </a>
-            <a href="#" className="p-2.5 rounded-lg bg-slate-900 hover:text-emerald-400 hover:bg-slate-800 transition-colors" aria-label="Community">
-              <MessageSquare className="w-4 h-4" />
-            </a>
-            <a href="#" className="p-2.5 rounded-lg bg-slate-900 hover:text-emerald-400 hover:bg-slate-800 transition-colors" aria-label="Reels">
-              <Video className="w-4 h-4" />
-            </a>
-          </div>
+          </nav>
         </div>
 
         {/* Copyright */}

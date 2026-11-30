@@ -4,10 +4,10 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { GooeyNav } from "@/components/navigation/GooeyNav";
 import { Footer } from "@/components/footer/Footer";
-import { ArrowLeft, Mail, Send, CheckCircle2 } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 
 export default function ContactPage() {
-  const [submitted, setSubmitted] = useState(false);
+  const [checked, setChecked] = useState(false);
 
   return (
     <div className="relative min-h-screen bg-[#070a12] text-slate-100 flex flex-col justify-between">
@@ -30,64 +30,65 @@ export default function ContactPage() {
             Connect with CrickDNA Team
           </h1>
           <p className="text-slate-400 text-base leading-relaxed">
-            Interested in deploying CrickDNA at your academy, club, or franchise? Contact our team.
+            Message delivery is coming soon. You can check your inquiry here before sending becomes available.
           </p>
         </div>
 
         <div className="max-w-2xl rounded-3xl glass-panel p-8 border border-slate-700/80 space-y-6">
-          {submitted ? (
-            <div className="text-center py-10 space-y-3">
-              <CheckCircle2 className="w-12 h-12 text-emerald-400 mx-auto" />
-              <h3 className="text-2xl font-bold text-white">Message Received</h3>
-              <p className="text-xs text-slate-400">Thank you for reaching out. A CrickDNA specialist will respond shortly.</p>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              setChecked(true);
+            }}
+            onInput={() => setChecked(false)}
+            className="space-y-4"
+          >
+            <div>
+              <label htmlFor="contact-name" className="block text-xs font-semibold text-slate-300 mb-1.5">Full Name</label>
+              <input
+                id="contact-name" autoComplete="name" pattern=".*\S.*" type="text"
+                required
+                placeholder="e.g. Alex Morgan"
+                className="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-800 text-white placeholder:text-slate-500 text-sm focus:outline-none focus:border-emerald-500"
+              />
             </div>
-          ) : (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                setSubmitted(true);
-              }}
-              className="space-y-4"
+
+            <div>
+              <label htmlFor="contact-email" className="block text-xs font-semibold text-slate-300 mb-1.5">Email Address</label>
+              <input
+                id="contact-email" autoComplete="email" type="email"
+                required
+                placeholder="alex@cricketacademy.org"
+                className="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-800 text-white placeholder:text-slate-500 text-sm focus:outline-none focus:border-emerald-500"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="contact-message" className="block text-xs font-semibold text-slate-300 mb-1.5">Message</label>
+              <textarea
+                id="contact-message"
+                onInput={e => {
+                  const field = e.currentTarget;
+                  field.setCustomValidity(field.value.trim() ? "" : "Enter a message.");
+                }}
+                rows={4}
+                required
+                placeholder="Tell us about your squad, academy, or technology inquiry..."
+                className="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-800 text-white placeholder:text-slate-500 text-sm focus:outline-none focus:border-emerald-500 resize-none"
+              />
+            </div>
+
+            <button
+              type="submit"
+              className="w-full py-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-bold text-sm shadow-xl hover:shadow-emerald-500/30 transition-all flex items-center justify-center gap-2"
             >
-              <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1.5">Full Name</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Alex Morgan"
-                  className="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-800 text-white placeholder:text-slate-500 text-sm focus:outline-none focus:border-emerald-500"
-                />
-              </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1.5">Email Address</label>
-                <input
-                  type="email"
-                  required
-                  placeholder="alex@cricketacademy.org"
-                  className="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-800 text-white placeholder:text-slate-500 text-sm focus:outline-none focus:border-emerald-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1.5">Message</label>
-                <textarea
-                  rows={4}
-                  required
-                  placeholder="Tell us about your squad, academy, or technology inquiry..."
-                  className="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-800 text-white placeholder:text-slate-500 text-sm focus:outline-none focus:border-emerald-500 resize-none"
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="w-full py-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-bold text-sm shadow-xl hover:shadow-emerald-500/30 transition-all flex items-center justify-center gap-2"
-              >
-                <Send className="w-4 h-4" />
-                <span>Send Message</span>
-              </button>
-            </form>
-          )}
+              <span>Check inquiry</span>
+            </button>
+            <p role="status" className="text-sm text-emerald-300">
+              {checked && "Your inquiry passed the form checks. It has not been sent."}
+            </p>
+          </form>
         </div>
       </main>
 

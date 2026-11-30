@@ -1,7 +1,3 @@
-"use client";
-
-import React, { useState } from "react";
-import { LandingExperience } from "@/components/landing/LandingExperience";
 import { GooeyNav } from "@/components/navigation/GooeyNav";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { WhatIsCrickDNA } from "@/components/sections/WhatIsCrickDNA";
@@ -16,13 +12,8 @@ import { Footer } from "@/components/footer/Footer";
 import { CustomCursor } from "@/components/ui/CustomCursor";
 
 export default function Home() {
-  const [landingComplete, setLandingComplete] = useState(false);
-
   return (
     <div className="relative min-h-screen bg-[#070a12] text-slate-100 selection:bg-emerald-500 selection:text-slate-950">
-      {/* Landing experience overlay */}
-      <LandingExperience onComplete={() => setLandingComplete(true)} />
-
       {/* Main Navbar */}
       <GooeyNav />
 

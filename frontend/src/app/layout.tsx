@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { LandingExperience } from "@/components/landing/LandingExperience";
 
 export const metadata: Metadata = {
   title: "CrickDNA — Cricket Intelligence & Performance Platform",
@@ -31,6 +32,7 @@ export default function RootLayout({
         />
       </head>
       <body className="antialiased bg-[#070a12] text-slate-100 min-h-screen">
+        <LandingExperience />
         {children}
       </body>
     </html>

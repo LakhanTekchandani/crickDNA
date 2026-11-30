@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -19,6 +19,7 @@ const navItems: NavItem[] = [
 ];
 
 export const GooeyNav: React.FC = () => {
+  const toggle = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -29,6 +30,13 @@ export const GooeyNav: React.FC = () => {
     };
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 48rem)");
+    const closeOnDesktop = () => { if (desktop.matches) setMobileOpen(false); };
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
   }, []);
 
   return (
@@ -50,6 +58,15 @@ export const GooeyNav: React.FC = () => {
       </svg>
 
       <header
+        onBlur={e => {
+          if (!e.currentTarget.contains(e.relatedTarget)) setMobileOpen(false);
+        }}
+        onKeyDown={e => {
+          if (mobileOpen && e.key === "Escape") {
+            setMobileOpen(false);
+            toggle.current?.focus();
+          }
+        }}
         className={cn(
           "fixed top-0 inset-x-0 z-40 transition-all duration-300 px-4 md:px-8 py-4",
           scrolled
@@ -80,6 +97,7 @@ export const GooeyNav: React.FC = () => {
                   <Link
                     key={item.href}
                     href={item.href}
+                    aria-current={isActive ? "page" : undefined}
                     className={cn(
                       "relative px-5 py-2 text-sm font-semibold rounded-full transition-all duration-300 select-none",
                       isActive
@@ -108,8 +126,11 @@ export const GooeyNav: React.FC = () => {
 
           {/* Mobile Menu Trigger */}
           <button
-            onClick={() => setMobileOpen(!mobileOpen)}
-            className="md:hidden relative p-2.5 text-slate-300 hover:text-white rounded-lg bg-slate-900/80 border border-slate-800 focus:outline-none"
+            ref={toggle}
+            aria-controls="mobile-navigation"
+            aria-expanded={mobileOpen}
+            onClick={() => setMobileOpen(open => !open)}
+            className="md:hidden relative p-2.5 text-slate-300 hover:text-white rounded-lg bg-slate-900/80 border border-slate-800 focus-visible:outline-2 focus-visible:outline-emerald-300"
             aria-label="Toggle menu"
           >
             {mobileOpen ? <X className="w-6 h-6 text-emerald-400" /> : <Menu className="w-6 h-6" />}
@@ -117,8 +138,7 @@ export const GooeyNav: React.FC = () => {
         </div>
 
         {/* Mobile Navigation Drawer */}
-        {mobileOpen && (
-          <div className="md:hidden absolute top-full inset-x-0 bg-[#0a0f1d]/95 backdrop-blur-xl border-b border-slate-800 p-6 space-y-4 shadow-2xl animate-in slide-in-from-top-4 duration-200">
+        <nav id="mobile-navigation" aria-label="Mobile" hidden={!mobileOpen} className="md:hidden absolute top-full inset-x-0 bg-[#0a0f1d]/95 backdrop-blur-xl border-b border-slate-800 p-6 space-y-4 shadow-2xl animate-in slide-in-from-top-4 duration-200">
             <div className="flex flex-col space-y-2">
               {navItems.map((item) => {
                 const isActive = pathname === item.href;
@@ -126,6 +146,7 @@ export const GooeyNav: React.FC = () => {
                   <Link
                     key={item.href}
                     href={item.href}
+                    aria-current={isActive ? "page" : undefined}
                     onClick={() => setMobileOpen(false)}
                     className={cn(
                       "px-4 py-3 rounded-xl text-base font-semibold transition-colors flex items-center justify-between",
@@ -140,8 +161,7 @@ export const GooeyNav: React.FC = () => {
                 );
               })}
             </div>
-          </div>
-        )}
+          </nav>
       </header>
     </>
   );

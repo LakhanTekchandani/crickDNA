@@ -1,58 +1,42 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { SplitFlapText } from "@/components/ui/SplitFlapText";
 
-interface LandingExperienceProps {
-  onComplete: () => void;
-}
+const sessionKey = "crickdna_landing_played";
 
-export const LandingExperience: React.FC<LandingExperienceProps> = ({ onComplete }) => {
-  const [phase, setPhase] = useState<"zoom" | "split" | "reveal" | "exit">("zoom");
-  const [shouldRender, setShouldRender] = useState(true);
+export function LandingExperience() {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [phase, setPhase] = useState<"idle" | "zoom" | "split" | "reveal" | "exit">("idle");
 
   useEffect(() => {
-    // Check if landing has already played in current browser session
-    const hasPlayed = sessionStorage.getItem("crickdna_landing_played");
-    if (hasPlayed) {
-      setShouldRender(false);
-      onComplete();
-      return;
-    }
-
-    // Phase 1: Ball zooms toward camera (0s -> 1.4s)
-    const timer1 = setTimeout(() => {
-      setPhase("split");
-    }, 1400);
-
-    // Phase 2: Seam splits open (1.4s -> 2.2s)
-    const timer2 = setTimeout(() => {
-      setPhase("reveal");
-    }, 2200);
-
-    // Phase 3: Transition to home (4.2s)
-    const timer3 = setTimeout(() => {
-      setPhase("exit");
-      sessionStorage.setItem("crickdna_landing_played", "true");
-      setTimeout(() => {
-        setShouldRender(false);
-        onComplete();
-      }, 700);
-    }, 4400);
-
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const frame = requestAnimationFrame(() => {
+      try {
+        if (sessionStorage.getItem(sessionKey)) return;
+        sessionStorage.setItem(sessionKey, "true");
+      } catch {
+        // Without tab storage, skip the intro so reloads never replay it.
+        return;
+      }
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      dialog.current?.showModal();
+      setPhase("zoom");
+      timers.push(setTimeout(() => setPhase("split"), 1400));
+      timers.push(setTimeout(() => setPhase("reveal"), 2200));
+      timers.push(setTimeout(() => setPhase("exit"), 4400));
+    });
     return () => {
-      clearTimeout(timer1);
-      clearTimeout(timer2);
-      clearTimeout(timer3);
+      cancelAnimationFrame(frame);
+      timers.forEach(clearTimeout);
     };
-  }, [onComplete]);
-
-  if (!shouldRender) return null;
+  }, []);
 
   return (
-    <AnimatePresence>
-      {phase !== "exit" && (
+    <dialog ref={dialog} aria-label="CrickDNA introduction" className="m-0 border-0 bg-transparent p-0 backdrop:bg-[#070a12]">
+      <AnimatePresence onExitComplete={() => dialog.current?.close()}>
+      {phase !== "idle" && phase !== "exit" && (
         <motion.div
           key="landing-overlay"
           initial={{ opacity: 1 }}
@@ -60,6 +44,7 @@ export const LandingExperience: React.FC<LandingExperienceProps> = ({ onComplete
           transition={{ duration: 0.7, ease: "easeInOut" }}
           className="fixed inset-0 z-50 bg-[#070a12] flex items-center justify-center overflow-hidden"
         >
+          <button type="button" onClick={() => dialog.current?.close()} className="absolute right-5 top-5 z-40 rounded-lg bg-slate-900 px-4 py-2 text-white">Skip intro</button>
           {/* Subtle Ambient Radial Glow */}
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-emerald-950/20 via-[#070a12] to-[#070a12] pointer-events-none" />
 
@@ -155,6 +140,7 @@ export const LandingExperience: React.FC<LandingExperienceProps> = ({ onComplete
           </div>
         </motion.div>
       )}
-    </AnimatePresence>
+      </AnimatePresence>
+    </dialog>
   );
-};
+}
