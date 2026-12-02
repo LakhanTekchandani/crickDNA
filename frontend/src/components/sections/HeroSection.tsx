@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import styles from "./Editorial.module.css";
 
 export function HeroSection() {
@@ -8,24 +8,22 @@ export function HeroSection() {
     <section className={styles.hero}>
       <div className={styles.heroGrid}>
         <div className={styles.lead}>
-          <p className={styles.kicker}>Cricket performance &amp; training</p>
-          <h1>Read your game.<br /><em>Train for it.</em></h1>
-          <p className={styles.deck}>A late turn. A mistimed drive. Start with a moment from your innings and find a training program that fits.</p>
+          <p className={styles.kicker}>Cricket training</p>
+          <h1>Back to<br />the <em>nets.</em></h1>
+          <p className={styles.deck}>What did your last innings tell you? Find the strength or speed work to take into your next session.</p>
           <div className={styles.actions}>
-            <Link className={styles.primary} href="/assessment">Find my training program <ArrowUpRight size={19} /></Link>
-            <a className={styles.secondary} href="#performance">Explore player profiles <ArrowDown size={16} /></a>
+            <Link className={styles.primary} href="/assessment">Find my training program <ArrowUpRight size={18} /></Link>
+            <Link className={styles.secondary} href="/training">Browse programs</Link>
           </div>
         </div>
         <figure className={styles.portrait}>
-          <Image src="/batting-practice.webp" alt="A batter in protective gear playing a shot on the pitch" fill preload sizes="(max-width: 740px) 100vw, 48vw" />
-          <figcaption><a href="https://unsplash.com/photos/kD2NachJ-qY">Photography / moonwalkr</a></figcaption>
+          <Image src="/batting-practice.webp" alt="A helmeted batter watching the bowler from the crease" fill preload sizes="(max-width: 740px) 100vw, 52vw" />
+          <figcaption><a href="https://unsplash.com/photos/kD2NachJ-qY">At the crease · Photo by moonwalkr</a></figcaption>
         </figure>
       </div>
       <nav className={styles.index} aria-label="On this page">
-        <a href="#intelligence">Cricket intelligence</a>
-        <a href="#performance">Player profiles</a>
-        <a href="#match">Match reading</a>
-        <a href="#training">Training programs</a>
+        <a href="#intelligence">The approach</a><a href="#performance">Player scorecards</a>
+        <a href="#match">Match reading</a><a href="#training">Training programs</a>
       </nav>
     </section>
   );

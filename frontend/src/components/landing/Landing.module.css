@@ -1,0 +1,21 @@
+/* Ball photograph: Albinomonkey / Stephen Turner, public domain. Source: https://commons.wikimedia.org/wiki/File:Cricketball.png */
+.studio {
+  position: fixed; inset: 0; margin: 0; border: 0; width: 100%; max-width: none; height: 100%; max-height: none;
+  overflow: hidden; color: ivory; background: radial-gradient(ellipse at 45% 43%, #393032, #19191c 44%, #101115 75%);
+}
+.studio::backdrop { background: #101115; }
+.studio[open] { display: grid; place-items: center; animation: curtain 4.35s both; }
+.skip { position: absolute; z-index: 2; right: 5vw; top: 24px; min-height: 44px; padding: 0 12px; border-bottom: 1px solid #998a83; }
+.stage { display: grid; place-items: center; position: relative; width: 100%; }
+.mark, .flight { grid-area: 1/1; }
+.flight { position: relative; width: clamp(180px, 36vw, 275px); aspect-ratio: 247/256; animation: approach 1.55s cubic-bezier(.18,.68,.22,1) both; }
+.left, .right { position: absolute; inset: 0; background: url('/red-leather-ball.webp') center/contain no-repeat; }
+.left { clip-path: polygon(0 0,48% 0,59% 7%,68% 18%,76% 33%,80% 48%,80% 58%,76% 72%,68% 86%,52% 100%,0 100%); animation: left 1.1s 1.55s both; }
+.right { clip-path: polygon(47.8% 0,100% 0,100% 100%,51.8% 100%,67.8% 86%,75.8% 72%,79.8% 58%,79.8% 48%,75.8% 33%,67.8% 18%,58.8% 7%); animation: right 1.1s 1.55s both; }
+.mark { animation: mark .7s 1.65s both; }
+.mark span { color: #fcf1d9; text-shadow: none; filter: none; }
+@keyframes approach { from {transform: translate(-8%, 8%) scale(.13) rotate(-105deg); filter: blur(3px);} to {transform: scale(1) rotate(-13deg); filter: blur(0);} }
+@keyframes left { to {transform: translate(-135%,12%) rotate(-19deg); opacity:0;} }
+@keyframes right { to {transform: translate(140%,-12%) rotate(23deg); opacity:0;} }
+@keyframes mark { from {opacity:0;transform:scale(.94);} to {opacity:1;transform:scale(1);} }
+@keyframes curtain { 0%,89% {opacity:1;} 100% {opacity:0;} }
