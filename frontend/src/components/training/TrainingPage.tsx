@@ -4,7 +4,7 @@ import { GooeyNav } from "@/components/navigation/GooeyNav";
 import { Footer } from "@/components/footer/Footer";
 import styles from "./Training.module.css";
 
-export function TrainingPage({ title, children }: { title: string; children: ReactNode }) {
+export function TrainingPage({ title, children, section }: { title: string; children: ReactNode; section?: "About" | "Contact" }) {
   return (
     <>
       <GooeyNav />
@@ -12,7 +12,7 @@ export function TrainingPage({ title, children }: { title: string; children: Rea
         <header className={styles.masthead}>
           <nav aria-label="Breadcrumb" className={styles.crumb}>
             <Link href="/">Home</Link><span aria-hidden="true">/</span>
-            {title === "Training programs" ? <span aria-current="page">Training</span> : <Link href="/training">Training</Link>}
+            {section || title === "Training programs" ? <span aria-current="page">{section ?? "Training"}</span> : <Link href="/training">Training</Link>}
           </nav>
           <h1>{title}</h1>
         </header>

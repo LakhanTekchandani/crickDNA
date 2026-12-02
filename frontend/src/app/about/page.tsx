@@ -1,57 +1,31 @@
-"use client";
-
-import React from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { GooeyNav } from "@/components/navigation/GooeyNav";
-import { Footer } from "@/components/footer/Footer";
-import { ArrowLeft, Dna, Cpu, Award } from "lucide-react";
+import { TrainingPage } from "@/components/training/TrainingPage";
+import styles from "@/components/training/Training.module.css";
+
+export const metadata = { title: "About CrickDNA | Cricket training and player development" };
 
 export default function AboutPage() {
   return (
-    <div className="relative min-h-screen bg-[#070a12] text-slate-100 flex flex-col justify-between">
-      <GooeyNav />
-
-      <main className="pt-36 pb-20 max-w-7xl mx-auto px-4 md:px-8 w-full space-y-12">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-400 hover:text-emerald-300 transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Back to Home</span>
-        </Link>
-
-        <div className="space-y-4 max-w-3xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-xs font-semibold text-emerald-400">
-            About CrickDNA
+    <TrainingPage title="About CrickDNA" section="About">
+      <div className="grid overflow-hidden bg-[#f2f0e5] md:grid-cols-[3fr_2fr]">
+        <article className={styles.sheet}>
+          <h2>What should you work on at your next net session?</h2>
+          <p className="mt-5">CrickDNA helps players answer that question. One batter wants more power through a drive. Another wants a quicker turn for the second run. Their training starts with different priorities.</p>
+          <h3>How we choose a program</h3>
+          <p>The guided assessment asks about your role, experience, goals and current limitations. It explains which answers led to a program suggestion. The current catalog covers batting strength and speed between wickets.</p>
+          <div className={styles.actions + " mt-6"}>
+            <Link href="/assessment" className={styles.primary}>Find my training program</Link>
+            <Link href="/training" className={styles.link}>Explore programs</Link>
           </div>
-          <h1 className="text-4xl md:text-5xl font-black text-white tracking-tight">
-            Decryption of Cricket Performance
-          </h1>
-          <p className="text-slate-400 text-base leading-relaxed">
-            CrickDNA is a modern sports-technology platform dedicated to player development, match intelligence, and athletic insights.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="p-6 rounded-2xl glass-panel border border-slate-800 space-y-3">
-            <Dna className="w-6 h-6 text-emerald-400" />
-            <h3 className="text-lg font-bold text-white">Our Mission</h3>
-            <p className="text-xs text-slate-400">To unlock every player&apos;s true potential through data-driven sports science.</p>
-          </div>
-          <div className="p-6 rounded-2xl glass-panel border border-slate-800 space-y-3">
-            <Cpu className="w-6 h-6 text-teal-400" />
-            <h3 className="text-lg font-bold text-white">Technology Stack</h3>
-            <p className="text-xs text-slate-400">Computer vision telemetry, biomechanical modeling, and predictive match analytics.</p>
-          </div>
-          <div className="p-6 rounded-2xl glass-panel border border-slate-800 space-y-3">
-            <Award className="w-6 h-6 text-cyan-400" />
-            <h3 className="text-lg font-bold text-white">Athletic Integrity</h3>
-            <p className="text-xs text-slate-400">Designed for serious athletes, academies, and professional sports scientists.</p>
-          </div>
-        </div>
-      </main>
-
-      <Footer />
-    </div>
+        </article>
+        <figure className="relative min-h-56 md:min-h-full">
+          <Image src="/batting-practice.webp" alt="A batter at the crease during practice" fill sizes="(max-width: 767px) 90vw, 40vw" className="object-cover object-[50%_48%]" />
+          <figcaption className="absolute bottom-3 right-3 bg-[#111d24] px-2 py-1 font-mono text-xs text-white">
+            <a href="https://unsplash.com/photos/kD2NachJ-qY">Photography / moonwalkr</a>
+          </figcaption>
+        </figure>
+      </div>
+    </TrainingPage>
   );
 }
