@@ -1,3 +1,4 @@
+import styles from "@/components/training/Training.module.css";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { programs } from "@/lib/training";
@@ -18,13 +19,18 @@ export default async function Page({ params }: Props) {
   const program = await getProgram(params);
   return (
     <TrainingPage title={program.name}>
-      <p>{program.description}</p>
-      <h2 className="text-xl font-semibold">Training focus</h2>
-      <p>{program.focus}</p>
-      <div className="flex flex-wrap gap-5 text-emerald-300 underline">
-        <Link href="/assessment">Check my program fit</Link>
-        <Link href="/training">All training programs</Link>
-      </div>
+      <article className={styles.sheet}>
+        <div className={styles.detail}>
+          <h2>{program.goal}</h2>
+          <p>{program.description}</p>
+          <h3>Training focus</h3><p>{program.focus}</p>
+          <h3>What you’ll work on</h3><p>{program.outcomes}</p>
+          <div className={styles.actions}>
+            <Link className={styles.primary} href="/assessment">Check my program fit</Link>
+            <Link className={styles.link} href="/training">All training programs</Link>
+          </div>
+        </div>
+      </article>
     </TrainingPage>
   );
 }
