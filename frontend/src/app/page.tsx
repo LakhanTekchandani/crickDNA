@@ -1,15 +1,11 @@
 import { GooeyNav } from "@/components/navigation/GooeyNav";
 import { HeroSection } from "@/components/sections/HeroSection";
-import { WhatIsCrickDNA } from "@/components/sections/WhatIsCrickDNA";
 import { CricketIntelligence } from "@/components/sections/CricketIntelligence";
 import { PlayerPerformance } from "@/components/sections/PlayerPerformance";
 import { MatchIntelligence } from "@/components/sections/MatchIntelligence";
 import { TrainingSection } from "@/components/sections/TrainingSection";
 import { HowItWorks } from "@/components/sections/HowItWorks";
-import { ProductVision } from "@/components/sections/ProductVision";
-import { FinalCTA } from "@/components/sections/FinalCTA";
 import { Footer } from "@/components/footer/Footer";
-import { CustomCursor } from "@/components/ui/CustomCursor";
 
 export default function Home() {
   return (
@@ -20,21 +16,16 @@ export default function Home() {
       {/* Main Content */}
       <main className="relative z-10">
         <HeroSection />
-        <WhatIsCrickDNA />
         <CricketIntelligence />
         <PlayerPerformance />
         <MatchIntelligence />
-        <TrainingSection />
         <HowItWorks />
-        <ProductVision />
-        <FinalCTA />
+        <TrainingSection />
       </main>
 
       {/* Footer */}
       <Footer />
 
-      {/* Restrained Custom Cursor */}
-      <CustomCursor />
     </div>
   );
 }

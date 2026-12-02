@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { User, Activity, Zap, TrendingUp, Flame, Award } from "lucide-react";
+import { TrendingUp, Flame, Award } from "lucide-react";
 
 interface PlayerProfile {
   name: string;
@@ -82,18 +82,19 @@ export const PlayerPerformance: React.FC = () => {
         {/* Section Header */}
         <div className="text-center space-y-4 max-w-3xl mx-auto mb-16">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-xs font-semibold text-emerald-400 uppercase tracking-wider">
-            UI Product Preview • Simulated Telemetry
+            Illustrative player profiles
           </div>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight">
-            Player DNA Performance Engine
+          <h2 className="font-serif text-4xl md:text-5xl font-medium text-white tracking-tight">
+            Inside a player profile
           </h2>
           <p className="text-slate-400 text-base">
-            Explore interactive telemetry dashboards designed to track form, biomechanics, and technical consistency.
+            Choose a role to explore sample innings, match figures and recent form.
           </p>
 
           {/* Role Switch Tabs */}
-          <div className="flex items-center justify-center gap-2 pt-6">
+          <div className="flex flex-wrap items-center justify-center gap-2 pt-6">
             <button
+              aria-pressed={activeTab === "batter"}
               onClick={() => setActiveTab("batter")}
               className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
                 activeTab === "batter"
@@ -104,6 +105,7 @@ export const PlayerPerformance: React.FC = () => {
               Top-Order Batter
             </button>
             <button
+              aria-pressed={activeTab === "bowler"}
               onClick={() => setActiveTab("bowler")}
               className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
                 activeTab === "bowler"
@@ -114,6 +116,7 @@ export const PlayerPerformance: React.FC = () => {
               Express Pacer
             </button>
             <button
+              aria-pressed={activeTab === "allrounder"}
               onClick={() => setActiveTab("allrounder")}
               className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
                 activeTab === "allrounder"

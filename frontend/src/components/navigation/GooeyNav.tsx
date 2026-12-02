@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { Dna, Menu, X, Activity } from "lucide-react";
+import { Dna, Menu, X, ArrowUpRight } from "lucide-react";
 
 interface NavItem {
   name: string;
@@ -71,7 +71,7 @@ export const GooeyNav: React.FC = () => {
           "fixed top-0 inset-x-0 z-40 transition-all duration-300 px-4 md:px-8 py-4",
           scrolled
             ? "bg-[#070a12]/85 backdrop-blur-md border-b border-slate-800/80 shadow-2xl py-3"
-            : "bg-transparent py-5"
+            : "bg-[#101b22] py-5"
         )}
       >
         <div className="max-w-7xl mx-auto flex items-center justify-between">
@@ -107,7 +107,7 @@ export const GooeyNav: React.FC = () => {
                   >
                     {isActive && (
                       <span
-                        className="absolute inset-0 rounded-full bg-gradient-to-r from-emerald-400 to-teal-400 shadow-md shadow-emerald-500/30 -z-10 animate-in fade-in zoom-in-95 duration-200"
+                        className="absolute inset-0 rounded-full bg-gradient-to-r from-[#d3e793] to-[#c8db94] shadow-md shadow-emerald-500/30 -z-10 animate-in fade-in zoom-in-95 duration-200"
                         style={{ filter: "url(#gooey-nav-filter)" }}
                       />
                     )}
@@ -118,11 +118,9 @@ export const GooeyNav: React.FC = () => {
             </div>
           </nav>
 
-          {/* Right Status Badge */}
-          <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-950/40 border border-emerald-800/40 text-xs text-emerald-400 font-medium tracking-wide">
-            <Activity className="w-3.5 h-3.5 animate-pulse text-emerald-400" />
-            <span>Cricket Intelligence Platform</span>
-          </div>
+          <Link href="/assessment" className="hidden items-center gap-2 rounded-sm bg-[#d3e793] px-4 py-2.5 text-sm font-bold text-[#111d24] md:inline-flex">
+            Find my program <ArrowUpRight size={16} />
+          </Link>
 
           {/* Mobile Menu Trigger */}
           <button

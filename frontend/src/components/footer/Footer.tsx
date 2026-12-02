@@ -19,7 +19,7 @@ export const Footer: React.FC = () => {
               <span>Crick<span className="text-emerald-400">DNA</span></span>
             </Link>
             <p className="text-xs text-slate-400 leading-relaxed">
-              Modern cricket technology platform delivering player-specific intelligence, biomechanical insights, and performance development.
+              Cricket profiles, match examples and training programs for your next practice.
             </p>
           </div>
 

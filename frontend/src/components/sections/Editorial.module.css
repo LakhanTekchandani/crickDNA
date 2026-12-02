@@ -1,0 +1,32 @@
+.hero {background:#111d24;color:#faf7ea;padding:6rem max(5vw,calc((100vw - 80rem)/2)) 0;}
+.heroGrid {display:grid;grid-template-columns:1.08fr 1fr;align-items:stretch;border-top:1px solid #60706c;}
+.lead {padding:clamp(2rem,6vw,6rem) 2rem 3rem 0;align-self:center;}
+.kicker {font:700 .74rem/1.4 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.14em;color:#d3e793;}
+.lead h1 {margin:1.4rem 0;font:500 clamp(3.4rem,6.9vw,7rem)/.98 Georgia,serif;letter-spacing:-.06em;}
+.lead em {color:#d3e793;}
+.deck {max-width:34rem;font-size:clamp(1rem,1.5vw,1.25rem);line-height:1.55;color:#d2d9d4;}
+.actions {display:flex;align-items:center;flex-wrap:wrap;gap:1.25rem;margin-top:2rem;}
+.primary,.secondary {display:inline-flex;align-items:center;gap:.65rem;font-weight:650;font-size:.93rem;}
+.primary {background:#d3e793;color:#101d22;padding:.9rem 1.15rem;border-radius:.2rem;}
+.secondary {border-bottom:1px solid #77837f;padding:.4rem 0;}
+.portrait {position:relative;min-height:29rem;overflow:hidden;}
+.portrait img {object-fit:cover;object-position:50% 44%;}
+.portrait figcaption {position:absolute;bottom:.75rem;right:.75rem;background:#101d22dc;color:white;padding:.25rem .5rem;font:normal .68rem/1.5 ui-monospace,monospace;}
+.index {display:flex;flex-wrap:wrap;justify-content:space-between;border-top:1px solid #60706c;gap:0 1rem;}
+.index a {padding:1rem 0;color:#d9dfd8;font-size:.88rem;}
+.index a:hover,.secondary:hover {color:#d3e793;}
+.paper {background:#f2f0e5;color:#182727;padding:clamp(3rem,7vw,6.5rem) max(5vw,calc((100vw - 80rem)/2));}
+.paper h2 {font:500 clamp(2.5rem,5vw,4.7rem)/1.06 Georgia,serif;letter-spacing:-.05em;max-width:17ch;}
+.notes {display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start;}
+.notes p {max-width:54ch;font-size:1.1rem;line-height:1.7;}
+.match {margin-top:2rem;border-top:1px solid #aab3a6;padding-top:1.5rem;display:flex;align-items:baseline;gap:2rem;}
+.match strong {white-space:nowrap;font:italic 2.5rem Georgia,serif;}
+@media(max-width:740px) {
+ .hero {padding-top:5rem;}
+ .heroGrid,.notes {grid-template-columns:1fr;}
+ .lead {padding:2rem 0;}
+ .portrait {min-height:0;aspect-ratio:1.35;}
+ .index {display:grid;grid-template-columns:1fr 1fr;}
+ .index a {padding:.75rem 0;}
+ .match {flex-direction:column;gap:.5rem;}
+}
