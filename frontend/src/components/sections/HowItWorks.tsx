@@ -1,7 +1,7 @@
 export function HowItWorks() {
   return (
-    <section className="bg-[#eae8de] text-[#171c19] px-[max(5vw,calc((100vw-82rem)/2))] py-16">
-      <h2 className="mb-8 font-serif text-4xl">From match day to net practice</h2>
+    <section className="bg-[#eae8de] text-[#171c19] px-[max(5vw,calc((100vw-82rem)/2))]">
+      <h2 data-reveal="rise" className="mb-8 font-serif text-4xl">From match day to net practice</h2>
       <ol className="grid gap-7 border-t border-[#b7b7aa] pt-6 sm:grid-cols-3">
         {[
           ["Describe your game", "Tell the guided assessment about your role, your experience and a moment you want to improve."],

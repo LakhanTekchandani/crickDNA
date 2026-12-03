@@ -166,3 +166,23 @@ main :is(a, button):focus-visible { outline-offset: 3px; }
   main a svg { transition: transform .2s ease; }
   main a:hover svg { transform: translate(2px, -2px); }
 }
+
+.home > section:nth-of-type(n + 3) {
+  padding-block: clamp(4.25rem, 8vw, 8rem);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal="rise"].revealed {
+    animation: section-rise .65s cubic-bezier(.2,.7,.2,1);
+  }
+  [data-reveal="over"].revealed > li {
+    animation: delivery-in .42s cubic-bezier(.2,.75,.35,1.2) backwards;
+  }
+}
+
+@keyframes section-rise {
+  from { opacity: .15; translate: 0 28px; }
+}
+@keyframes delivery-in {
+  from { opacity: 0; transform: translateY(12px) scale(.7); }
+}

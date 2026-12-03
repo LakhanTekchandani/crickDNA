@@ -1,3 +1,4 @@
+import { ScrollEffects } from "@/components/sections/ScrollEffects";
 import { GooeyNav } from "@/components/navigation/GooeyNav";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { CricketIntelligence } from "@/components/sections/CricketIntelligence";
@@ -14,7 +15,8 @@ export default function Home() {
       <GooeyNav />
 
       {/* Main Content */}
-      <main className="relative z-10">
+      <main className="relative z-10 home">
+        <ScrollEffects />
         <HeroSection />
         <CricketIntelligence />
         <PlayerPerformance />

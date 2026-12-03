@@ -1,3 +1,4 @@
+import { ArrowUpRight, Dumbbell, Timer } from "lucide-react";
 import styles from "./Training.module.css";
 import Link from "next/link";
 import { programs } from "@/lib/training";
@@ -7,17 +8,20 @@ export function Programs() {
     <div className={styles.catalog}>
       <div className={styles.cards}>
         {programs.map(program => (
-          <article key={program.slug} className={styles.card}>
+          <Link key={program.slug} className={styles.card} href={`/training/${program.slug}`} aria-label={`Explore ${program.name}`}>
+            {program.slug === "batsman-strength" ? <Dumbbell aria-hidden /> : <Timer aria-hidden />}
             <h3>{program.name}</h3>
             <p>{program.description}</p>
-            <Link className={styles.link} href={`/training/${program.slug}`} aria-label={`Explore ${program.name}`}>Explore program</Link>
-          </article>
+            <span>Explore program <ArrowUpRight size={18} aria-hidden /></span>
+          </Link>
         ))}
       </div>
       <div className={styles.callout}>
-        <h3>Not sure which program is right for you?</h3>
-        <p>Try the free guided assessment in about 3 minutes. This preview uses preset rules.</p>
-        <Link className={styles.primary} href="/assessment">Find My Training Program</Link>
+        <div>
+          <h3>Which program fits your game?</h3>
+          <p>Take the free 3-minute assessment. This preview uses preset rules.</p>
+        </div>
+        <Link className={styles.primary} href="/assessment">Find my program <ArrowUpRight size={18} aria-hidden /></Link>
       </div>
     </div>
   );

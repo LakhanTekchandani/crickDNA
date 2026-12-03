@@ -77,7 +77,7 @@ export const PlayerPerformance: React.FC = () => {
   return (
     <section id="performance" className={styles.scorebook}>
       <p className={styles.caption}>Sample player profiles</p>
-      <h2>The scorebook</h2>
+      <h2 data-reveal="rise">The scorebook</h2>
       <div className={styles.tabs} aria-label="Choose a player profile">
         {(["batter", "bowler", "allrounder"] as const).map((role, i) => (
           <button key={role} aria-pressed={role === activeTab} onClick={() => setActiveTab(role)}>
