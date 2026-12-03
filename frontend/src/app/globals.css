@@ -152,7 +152,17 @@ body {
 }
 
 section[id] { scroll-margin-top: 5rem; }
-:focus-visible { outline: 2px solid #99bf58; outline-offset: 4px; }
+:focus-visible { outline: 2px solid #982d2c; outline-offset: 4px; }
 @media (prefers-reduced-motion: reduce) {
   html, body { scroll-behavior: auto; }
+}
+
+main :is(button, summary):not(:disabled) { cursor: pointer; }
+main :is(a, button):focus-visible { outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  :is(main, header, footer) :is(a, button) {
+    transition: background-color .18s ease, color .18s ease, border-color .18s ease;
+  }
+  main a svg { transition: transform .2s ease; }
+  main a:hover svg { transform: translate(2px, -2px); }
 }

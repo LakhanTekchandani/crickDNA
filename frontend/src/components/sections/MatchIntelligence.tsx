@@ -9,7 +9,11 @@ export function MatchIntelligence() {
       </div>
       <div className={styles.match}>
         <strong aria-label="Six runs in the over">6 runs</strong>
-        <p aria-label="Dot, dot, dot, one, four, one">0　0　0　1　4　1</p>
+        <ol className={styles.deliveries} aria-label="Runs by delivery">
+          {[0, 0, 0, 1, 4, 1].map((runs, index) => (
+            <li key={index} className={runs === 4 ? styles.boundary : undefined}>{runs}</li>
+          ))}
+        </ol>
         <span>Example over · batting review</span>
       </div>
     </section>

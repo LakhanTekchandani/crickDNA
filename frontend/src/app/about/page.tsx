@@ -8,7 +8,7 @@ export const metadata = { title: "About CrickDNA | Cricket training and player d
 export default function AboutPage() {
   return (
     <TrainingPage title="About CrickDNA" section="About">
-      <div className="grid overflow-hidden bg-[#f2f0e5] md:grid-cols-[3fr_2fr]">
+      <div className="grid overflow-hidden rounded-xl bg-white md:grid-cols-[3fr_2fr]">
         <article className={styles.sheet}>
           <h2>What should you work on at your next net session?</h2>
           <p className="mt-5">CrickDNA helps players answer that question. One batter wants more power through a drive. Another wants a quicker turn for the second run. Their training starts with different priorities.</p>
@@ -19,11 +19,8 @@ export default function AboutPage() {
             <Link href="/training" className={styles.link}>Explore programs</Link>
           </div>
         </article>
-        <figure className="relative min-h-56 md:min-h-full">
-          <Image src="/batting-practice.webp" alt="A batter at the crease during practice" fill sizes="(max-width: 767px) 90vw, 40vw" className="object-cover object-[50%_48%]" />
-          <figcaption className="absolute bottom-3 right-3 bg-[#111d24] px-2 py-1 font-mono text-xs text-white">
-            <a href="https://unsplash.com/photos/kD2NachJ-qY">Photography / moonwalkr</a>
-          </figcaption>
+        <figure className="relative aspect-[1.18] md:aspect-auto md:min-h-full">
+          <Image src="/batting-practice.webp" alt="A batter at the crease during practice" fill sizes="(max-width: 767px) 90vw, 40vw" className="object-cover object-[50%_97%]" />
         </figure>
       </div>
     </TrainingPage>

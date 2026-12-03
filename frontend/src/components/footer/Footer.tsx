@@ -1,41 +1,31 @@
-"use client";
-
-import React from "react";
 import Link from "next/link";
 
+const links = [
+  ["Home", "/"],
+  ["Training", "/training"],
+  ["Assessment", "/assessment"],
+  ["About", "/about"],
+  ["Contact", "/contact"],
+];
 
-export const Footer: React.FC = () => {
+export function Footer() {
   return (
-    <footer className="bg-[#1a201c] border-t border-slate-800/80 text-slate-400 py-12">
-      <div className="max-w-7xl mx-auto px-4 md:px-8 space-y-8">
-        
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-8 border-b border-slate-800/80">
-          {/* Logo & Description */}
-          <div className="space-y-2 max-w-sm">
-            <Link href="/" className="flex items-center gap-2.5 text-white font-bold text-xl tracking-tight">
-              <span>Crick<span className="italic text-[#efb5a5]">DNA</span></span>
+    <footer className="border-t border-[#cbc9bf] bg-[#efeee6] px-[5vw] py-8 text-[#171c19]">
+      <div className="mx-auto flex max-w-[82rem] flex-wrap items-center justify-between gap-x-8 gap-y-4">
+        <div>
+          <Link href="/" className="text-2xl font-extrabold tracking-tight">
+            Crick<span className="italic text-[#982d2c]">DNA</span>
+          </Link>
+          <p className="mt-1 text-sm text-[#555c55]">© {new Date().getFullYear()} CrickDNA</p>
+        </div>
+        <nav aria-label="Footer" className="flex flex-wrap gap-x-5 text-sm font-semibold">
+          {links.map(([label, href]) => (
+            <Link key={href} href={href} className="inline-flex min-h-11 items-center hover:text-[#982d2c] hover:underline underline-offset-4">
+              {label}
             </Link>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Cricket profiles, match examples and training programs for your next practice.
-            </p>
-          </div>
-
-          {/* Nav Links */}
-          <nav aria-label="Footer" className="flex flex-wrap items-center gap-6 text-sm font-medium">
-            <Link href="/" className="hover:text-white transition-colors">Home</Link>
-            <Link href="/training" className="hover:text-white transition-colors">Training</Link>
-            <Link href="/about" className="hover:text-white transition-colors">About</Link>
-            <Link href="/contact" className="hover:text-white transition-colors">Contact</Link>
-          </nav>
-        </div>
-
-        {/* Copyright */}
-        <div className="flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 font-mono gap-2">
-          <p>© {new Date().getFullYear()} CrickDNA Tech Inc. All rights reserved.</p>
-          <p>Cricket • Intelligence • Performance • Technology</p>
-        </div>
-
+          ))}
+        </nav>
       </div>
     </footer>
   );
-};
+}

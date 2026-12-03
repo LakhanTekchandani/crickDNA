@@ -16,7 +16,7 @@ export function Programs() {
       </div>
       <div className={styles.callout}>
         <h3>Not sure which program is right for you?</h3>
-        <p>Free AI Assessment · about 3 minutes. Try the guided preview before live AI is connected.</p>
+        <p>Try the free guided assessment in about 3 minutes. This preview uses preset rules.</p>
         <Link className={styles.primary} href="/assessment">Find My Training Program</Link>
       </div>
     </div>

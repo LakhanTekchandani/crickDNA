@@ -30,20 +30,18 @@
 .secondary { text-decoration: underline; text-underline-offset: .34em; }
 .portrait { position: relative; aspect-ratio: 1.18; background: #eae8de; border-radius: .7rem; overflow: hidden; }
 .portrait img { object-fit: cover; object-position: 50% 97%; }
-.portrait figcaption { position: absolute; right: .8rem; bottom: .8rem; color: white; text-shadow: 0 1px 4px black; font-size: .73rem; }
-.portrait figcaption a { display: block; padding: .3rem .5rem; background: #14201bb8; border-radius: .2rem; }
 .index {display:flex;flex-wrap:wrap;justify-content:space-between;border-block:1px solid #bbb9ae;gap:0 1rem;}
 .index a {padding:1rem 0;font-size:.87rem;font-weight:650;}
 .index a:hover,.secondary:hover {color:#9e302b;}
 .paper,.scorebook {padding-block:clamp(3rem,6vw,5.5rem);}
-.paper h2,.scorebook h2 {font:500 clamp(2.4rem,4.9vw,4.7rem)/1.04 Georgia,serif;letter-spacing:-.055em;max-width:18ch;}
+.paper h2,.scorebook h2 {font:500 clamp(2.4rem,4.9vw,4.7rem)/1.04 Georgia,serif;letter-spacing:-.035em;max-width:18ch;}
 .notes {display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:center;}
 .notes p {max-width:54ch;font-size:1.1rem;line-height:1.7;}
 .match {margin-top:2rem;border-top:1px solid #bfbeb4;padding-top:1.5rem;display:flex;align-items:baseline;gap:2rem;}
 .match strong {white-space:nowrap;font:italic 2.5rem Georgia,serif;color:#982d2c;}
-.scorebook {background:#eae8de;}
+.scorebook {background:#efeee6;}
 .tabs {gap:0;border-bottom:1px solid #a9ab9f;}
-.tabs button {padding:.7rem .8rem;min-height:44px;font-weight:600;}
+.tabs button {padding:.8rem .7rem;min-height:44px;font-weight:600;}
 .tabs button[aria-pressed=true] {color:#902a27;box-shadow:inset 0 -3px #902a27;}
 .record {padding-block:1.6rem;}
 .record h3 {font:500 clamp(2rem,3.5vw,3.5rem)/1.12 Georgia,serif;}
@@ -70,4 +68,19 @@
   .match { flex-direction: column; gap: .5rem; }
   .figures { grid-template-columns: 1fr 1fr; }
   .table { font-size: .86rem; }
+}
+
+.deliveries { display: flex; gap: clamp(.35rem, 1vw, .8rem); }
+.deliveries li {
+  display: grid; place-items: center; width: clamp(2rem, 8vw, 3rem); aspect-ratio: 1;
+  border-radius: 50%; border: 1px solid #a4a89f; font-weight: 650;
+}
+.deliveries .boundary { background: #982d2c; border-color: #982d2c; color: white; }
+.record { padding-bottom: 0; }
+.table th { font-size: .8rem; color: #4e554d; }
+.table td:last-child, .table th:last-child { text-align: right; }
+@media (max-width: 500px) {
+  .tabs { flex-wrap: nowrap; }
+  .tabs button { flex: 1; padding: .65rem .2rem; font-size: .85rem; }
+  .table td { overflow-wrap: anywhere; }
 }
