@@ -54,18 +54,18 @@ export const GooeyNav: React.FC = () => {
         className={cn("fixed inset-x-0 top-0 z-40 border-b border-[#d0cec4] bg-[#faf8f2] px-[5vw] text-[#171c19]", scrolled ? "py-2" : "py-3")}
       >
         <div className="mx-auto flex max-w-[82rem] items-center justify-between">
-          <Link href="/" className="inline-flex min-h-11 items-center text-3xl font-black tracking-[-.075em]">
+          <Link href="/" className="inline-flex min-h-11 items-center text-[1.65rem] font-extrabold tracking-[-.035em]">
             Crick<span className="italic text-[#982d2c]">DNA</span>
           </Link>
           <nav className="hidden items-center gap-7 md:flex" aria-label="Primary">
             {navItems.map(item => (
               <Link key={item.href} href={item.href} aria-current={pathname === item.href ? "page" : undefined}
-                className="py-3 text-sm font-bold hover:text-[#982d2c] aria-[current=page]:underline aria-[current=page]:underline-offset-8">
+                className="py-3 text-sm font-semibold hover:text-[#982d2c] aria-[current=page]:underline aria-[current=page]:underline-offset-8">
                 {item.name}
               </Link>
             ))}
           </nav>
-          <Link href="/assessment" className="hidden items-center gap-2 bg-[#222923] px-4 py-3 text-sm font-bold text-white md:inline-flex">
+          <Link href="/assessment" className="hidden items-center gap-2 rounded-md bg-[#222923] px-4 py-3 text-sm font-bold text-white md:inline-flex">
             Find my program <ArrowUpRight size={16} />
           </Link>
         {/* Mobile Menu Trigger */}

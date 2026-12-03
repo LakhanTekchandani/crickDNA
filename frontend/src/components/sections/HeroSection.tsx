@@ -17,8 +17,8 @@ export function HeroSection() {
           </div>
         </div>
         <figure className={styles.portrait}>
-          <Image src="/batting-practice.webp" alt="A helmeted batter watching the bowler from the crease" fill preload sizes="(max-width: 740px) 100vw, 52vw" />
-          <figcaption><a href="https://unsplash.com/photos/kD2NachJ-qY">At the crease · Photo by moonwalkr</a></figcaption>
+          <Image src="/batting-practice.webp" alt="A helmeted batter watching the bowler from the crease" fill preload sizes="(max-width: 740px) 90vw, (max-width: 1458px) 46vw, 660px" />
+          <figcaption><a href="https://unsplash.com/photos/kD2NachJ-qY">Photo by moonwalkr</a></figcaption>
         </figure>
       </div>
       <nav className={styles.index} aria-label="On this page">
