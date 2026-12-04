@@ -8,7 +8,7 @@ export function Programs() {
     <div className={styles.catalog}>
       <div className={styles.cards}>
         {programs.map(program => (
-          <Link key={program.slug} className={styles.card} href={`/training/${program.slug}`} aria-label={`Explore ${program.name}`}>
+          <Link data-scroll="card" key={program.slug} className={styles.card} href={`/training/${program.slug}`} aria-label={`Explore ${program.name}`}>
             {program.slug === "batsman-strength" ? <Dumbbell aria-hidden /> : <Timer aria-hidden />}
             <h3>{program.name}</h3>
             <p>{program.description}</p>
@@ -16,7 +16,7 @@ export function Programs() {
           </Link>
         ))}
       </div>
-      <div className={styles.callout}>
+      <div data-scroll="panel" className={styles.callout}>
         <div>
           <h3>Which program fits your game?</h3>
           <p>Take the free 3-minute assessment. This preview uses preset rules.</p>

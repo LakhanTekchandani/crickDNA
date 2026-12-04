@@ -1,0 +1,29 @@
+.field {
+  margin: 2rem auto 0;
+  max-width: 82rem;
+  container-type: inline-size;
+  color: #202d26;
+}
+.track {
+  padding-right: 6cqw;
+  padding-top: 10cqw;
+  border-bottom: 2px solid #982d2c;
+}
+.ball {
+  position: relative;
+  width: 6cqw;
+  aspect-ratio: 246 / 255;
+}
+.mask {
+  overflow: hidden;
+  text-align: center;
+  font: 850 21cqw/1.12 system-ui, sans-serif;
+  letter-spacing: -.085em;
+}
+.mask em {
+  color: #982d2c;
+  font-family: Georgia, serif;
+  font-weight: 500;
+  margin-left: .055em;
+  letter-spacing: -.065em;
+}

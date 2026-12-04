@@ -1,3 +1,4 @@
+import { Boundary } from "./Boundary";
 import { FaInstagram, FaLinkedinIn } from "react-icons/fa6";
 import Link from "next/link";
 
@@ -11,7 +12,7 @@ const links = [
 
 export function Footer() {
   return (
-    <footer className="border-t border-[#cbc9bf] bg-[#efeee6] px-[5vw] py-12 text-[#171c19]">
+    <footer className="border-t border-[#cbc9bf] bg-[#efeee6] px-[5vw] pt-10 pb-6 text-[#171c19]">
       <div className="mx-auto grid max-w-[82rem] gap-8 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.4fr]">
         <div>
           <Link href="/" className="text-2xl font-extrabold tracking-tight">
@@ -36,7 +37,8 @@ export function Footer() {
           <p>Share only details you have permission to use.</p>
         </div>
       </div>
-      <div className="mx-auto mt-8 max-w-[82rem] border-t border-[#cbc9bf] pt-5 text-sm text-[#555c55]">
+      <Boundary />
+      <div className="mx-auto mt-4 max-w-[82rem] border-t border-[#cbc9bf] pt-5 text-sm text-[#555c55]">
         © {new Date().getFullYear()} CrickDNA
       </div>
     </footer>

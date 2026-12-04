@@ -8,10 +8,7 @@ export function ScrollEffects() {
 
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("revealed");
-          observer.unobserve(entry.target);
-        }
+        entry.target.classList.toggle("revealed", entry.isIntersecting);
       }
     });
     document.querySelectorAll(".home [data-reveal]").forEach(element => observer.observe(element));
