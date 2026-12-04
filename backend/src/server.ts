@@ -1,3 +1,4 @@
+import { setServers } from "node:dns";
 import { existsSync } from "node:fs";
 import { once } from "node:events";
 import mongoose from "mongoose";
@@ -19,12 +20,24 @@ async function start() {
     throw new Error("Set FRONTEND_ORIGIN to an HTTP(S) origin without a trailing slash");
   }
 
+  const dnsServers = process.env.DNS_SERVERS?.trim();
+  if (uri.startsWith("mongodb+srv://") && dnsServers) {
+    try {
+      setServers(dnsServers.split(",").map(server => server.trim()));
+    } catch {
+      throw new Error("Invalid DNS_SERVERS. Use comma-separated DNS server addresses.");
+    }
+  }
+
   mongoose.connection.on("error", () => console.error("MongoDB connection error"));
   mongoose.connection.on("disconnected", () => console.info("MongoDB disconnected"));
   mongoose.connection.on("connected", () => console.info("MongoDB connected"));
   try {
     await mongoose.connect(uri, { dbName: "crickdna", serverSelectionTimeoutMS: 10000 });
-  } catch {
+  } catch (error) {
+    if (error instanceof Error && "syscall" in error && error.syscall === "querySrv") {
+      throw new Error("MongoDB SRV lookup failed. Check DNS_SERVERS in backend/.env.");
+    }
     throw new Error("MongoDB connection failed. Check URI and Atlas network access.");
   }
 
