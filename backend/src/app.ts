@@ -1,3 +1,5 @@
+import { assessments } from "./assessments.js";
+import { contact } from "./contact.js";
 import { profile } from "./profile.js";
 import { programRoutes } from "./programs.js";
 import { authRouter } from "./auth.js";
@@ -23,7 +25,7 @@ export function createApp(origin: string) {
     message: { error: "Too many requests" }
   }));
   app.use(express.json({ limit: "100kb" }));
-  app.use(["/api/auth", "/api/profile"], (req, res, next) => {
+  app.use(["/api/auth", "/api/profile", "/api/assessments", "/api/contact"], (req, res, next) => {
     res.set("Cache-Control", "no-store");
     if (req.headers.origin && req.headers.origin !== origin) {
       res.status(403).json({ error: "Origin not allowed" });
@@ -34,6 +36,8 @@ export function createApp(origin: string) {
   app.use("/api/auth", authRouter());
   app.use("/api/profile", profile);
   app.use("/api/programs", programRoutes);
+  app.use("/api/assessments", assessments);
+  app.use("/api/contact", contact);
   app.get("/api/health", (_req, res) => {
     const connected = mongoose.connection.readyState === 1;
     res.status(connected ? 200 : 503).json({

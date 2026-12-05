@@ -13,13 +13,20 @@ A TTL index here would delete the account itself.
 - The read-only program catalog uses stable slugs and ordered exercises from both MVP exercise bases.
   GET /api/programs/:slug/exercises supports category and difficulty filters.
 
+## Assessments and inquiries
+
+- POST /api/assessments/preview accepts an answers array in conversation order.
+  Start with an empty array and append one answer at a time. This endpoint never saves drafts.
+- POST /api/assessments requires a session, confirmed answers, consent set to true and
+  an Idempotency-Key header (use a fresh UUID per submission and reuse it for retries).
+  Store only the structured result, including the limitation choice, without the opening text.
+- GET /api/assessments/latest returns the signed-in player's latest saved result.
+- POST /api/contact accepts fullName, email and message. Identical submissions within
+  one fixed 15-minute window share a MongoDB receipt. No email is sent.
+
 ## Planned relationships
-- Each assessment belongs to one user after explicit signup or login and consent to save.
-  Store the confirmed inputs, result, rule version and optional recommended program.
-  Guest drafts stay in the browser. Paused and unmatched results can omit a program.
 - Each workout references its owner and program. Index owner and completion time
   for progress history. Derive progress from completed workouts.
-- Contact inquiries can be anonymous and have an optional owner.
 
 Create these collections when their respective API flows are implemented.
 Use the authenticated account ID for ownership checks on every private record.
