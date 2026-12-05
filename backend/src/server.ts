@@ -1,3 +1,4 @@
+import { Profile } from "./profile.js";
 import { User } from "./user.js";
 import { setServers } from "node:dns";
 import { existsSync } from "node:fs";
@@ -42,7 +43,7 @@ async function start() {
     throw new Error("MongoDB connection failed. Check URI and Atlas network access.");
   }
 
-  await User.init();
+  await Promise.all([User.init(), Profile.init()]);
   const server = createApp(origin).listen(port);
   try {
     await once(server, "listening");

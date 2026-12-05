@@ -38,16 +38,8 @@ export const requireUser: RequestHandler = async (req, res, next) => {
   next();
 };
 
-export function authRouter(origin: string) {
+export function authRouter() {
   const router = Router();
-  router.use((req, res, next) => {
-    res.set("Cache-Control", "no-store");
-    if (req.headers.origin && req.headers.origin !== origin) {
-      res.status(403).json({ error: "Origin not allowed" });
-      return;
-    }
-    next();
-  });
   const attempts = rateLimit({
     limit: 10, windowMs: 15 * 60_000, skipSuccessfulRequests: true,
     message: { error: "Too many attempts. Try again later." }

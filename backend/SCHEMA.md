@@ -6,10 +6,14 @@ the current session atomically. Store only its SHA-256 digest and expiry. A spar
 unique index supports cookie lookup. Check expiry on every protected request.
 A TTL index here would delete the account itself.
 
-## Planned relationships
+## Profile and catalog
 
 - One player profile per user, with a unique userId, role and playing level.
-- One program per stable catalog slug. Ordered exercise references allow reuse.
+- PUT /api/profile replaces role, level and optional battingOrder for the signed-in account.
+- The read-only program catalog uses stable slugs and ordered exercises from both MVP exercise bases.
+  GET /api/programs/:slug/exercises supports category and difficulty filters.
+
+## Planned relationships
 - Each assessment belongs to one user after explicit signup or login and consent to save.
   Store the confirmed inputs, result, rule version and optional recommended program.
   Guest drafts stay in the browser. Paused and unmatched results can omit a program.
