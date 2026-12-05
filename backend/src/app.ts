@@ -1,3 +1,4 @@
+import { authRouter } from "./auth.js";
 import express, { type ErrorRequestHandler } from "express";
 import cors from "cors";
 import { rateLimit } from "express-rate-limit";
@@ -11,7 +12,7 @@ export function createApp(origin: string) {
     res.once("finish", () => console.info(req.method, res.statusCode, Date.now() - start, "ms"));
     next();
   });
-  app.use(cors({ origin }));
+  app.use(cors({ origin, credentials: true }));
   app.use(rateLimit({
     windowMs: 60_000,
     limit: 120,
@@ -20,6 +21,7 @@ export function createApp(origin: string) {
     message: { error: "Too many requests" }
   }));
   app.use(express.json({ limit: "100kb" }));
+  app.use("/api/auth", authRouter(origin));
   app.get("/api/health", (_req, res) => {
     const connected = mongoose.connection.readyState === 1;
     res.status(connected ? 200 : 503).json({
