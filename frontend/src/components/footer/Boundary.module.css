@@ -27,3 +27,8 @@
   margin-left: .055em;
   letter-spacing: -.065em;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .track > div { transform: translateX(100%) !important; }
+  .ball, .mask > div { transform: none !important; }
+}

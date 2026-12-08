@@ -1,13 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
 import styles from "./Boundary.module.css";
 
 export function Boundary() {
   const field = useRef<HTMLDivElement>(null);
-  const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll({
     target: field,
     offset: ["start end", "end 92%"],
@@ -24,14 +23,14 @@ export function Boundary() {
   return (
     <div ref={field} aria-hidden="true" className={styles.field}>
       <div className={styles.track}>
-        <motion.div style={{ x: reduced ? "100%" : x }}>
-          <motion.div className={styles.ball} style={reduced ? {} : { y, rotate }}>
+        <motion.div style={{ x }}>
+          <motion.div className={styles.ball} style={{ y, rotate }}>
             <Image src="/red-leather-ball.webp" alt="" fill sizes="72px" />
           </motion.div>
         </motion.div>
       </div>
       <div className={styles.mask}>
-        <motion.div style={{ y: reduced ? 0 : lift }}>Crick<em>DNA</em></motion.div>
+        <motion.div style={{ y: lift }}>Crick<em>DNA</em></motion.div>
       </div>
     </div>
   );

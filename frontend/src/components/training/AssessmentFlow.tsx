@@ -1,5 +1,6 @@
 "use client";
 
+import { useSession } from "@/components/auth/Session";
 import styles from "./Training.module.css";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -18,7 +19,8 @@ function readDraft() {
   return memory;
 }
 
-export function AssessmentFlow({ signup = false }: { signup?: boolean }) {
+export function AssessmentFlow() {
+  const { user } = useSession();
   const [answers, setAnswers] = useState<Answers | null>(null);
   const panel = useRef<HTMLDivElement>(null);
   const [message, setMessage] = useState("");
@@ -57,17 +59,6 @@ export function AssessmentFlow({ signup = false }: { signup?: boolean }) {
       ))}
     </dl>
   );
-  if (signup) return (
-    <section className={styles.sheet + " space-y-5"}>
-      {program ? <>
-        <h2>Your athlete profile preview</h2>
-        {profile}<p>Selected program · {program.name}</p>
-        <p>These answers are held in this tab. Account creation and program enrollment will become available when signup is connected.</p>
-        <Link className={styles.link} href="/assessment">Back to my result</Link>
-      </> : <><p>Complete the assessment to preview your athlete profile.</p><Link className={styles.link} href="/assessment">Start assessment</Link></>}
-    </section>
-  );
-
   function answer(value: string) {
     if (state.choices.includes(value) && value === "Let me start again") save([]);
     else if (value.trim() && answers) save([...answers, value.trim()]);
@@ -92,7 +83,7 @@ export function AssessmentFlow({ signup = false }: { signup?: boolean }) {
             <h3 className="font-bold">What this program targets</h3><p>{program.outcomes}</p>
             <h3 className="font-bold">Important considerations</h3><p>{limitation}. Reassess if your circumstances change.</p>
 
-            <div className={styles.actions}><Link className={styles.primary} href="/signup">Preview free signup</Link>{redo}</div>
+            <div className={styles.actions}>{user ? <Link className={styles.primary} href={`/training/${program.slug}`}>Explore training</Link> : <Link className={styles.primary} href="/signup?from=assessment">Create free account</Link>}{redo}</div>
           </> : state.confirmed ? <>
             <h2>No matching program yet</h2>
             <p>The current catalog covers batting power and running speed for batters. We don’t have a program for your confirmed role and priority yet.</p>

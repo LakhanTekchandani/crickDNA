@@ -4,7 +4,7 @@ import { GooeyNav } from "@/components/navigation/GooeyNav";
 import { Footer } from "@/components/footer/Footer";
 import styles from "./Training.module.css";
 
-export function TrainingPage({ title, children, section }: { title: string; children: ReactNode; section?: "About" | "Contact" }) {
+export function TrainingPage({ title, children, section }: { title: string; children: ReactNode; section?: "About" | "Contact" | "Login" | "Signup" }) {
   return (
     <>
       <GooeyNav />

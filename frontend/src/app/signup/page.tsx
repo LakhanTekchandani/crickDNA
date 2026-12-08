@@ -1,8 +1,8 @@
-import { AssessmentFlow } from "@/components/training/AssessmentFlow";
+import { AuthForm } from "@/components/auth/AuthForm";
 import { TrainingPage } from "@/components/training/TrainingPage";
 
-export const metadata = { title: "Free signup preview | CrickDNA" };
+export const metadata = { title: "Create an account | CrickDNA" };
 
 export default function Page() {
-  return <TrainingPage title="Free signup preview"><AssessmentFlow signup /></TrainingPage>;
+  return <TrainingPage title="Create an account" section="Signup"><AuthForm signup /></TrainingPage>;
 }
