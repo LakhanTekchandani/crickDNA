@@ -5,16 +5,16 @@ import React, { useEffect, useState } from "react";
 export const CustomCursor: React.FC = () => {
   const [pos, setPos] = useState({ x: -100, y: -100 });
   const [isHovered, setIsHovered] = useState(false);
-  const [isPointer, setIsPointer] = useState(true);
+  const [isPointer, setIsPointer] = useState(false);
 
   useEffect(() => {
     // Disable on touch devices or reduced motion
     if (window.matchMedia("(pointer: coarse)").matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setIsPointer(false);
       return;
     }
 
     const handleMouseMove = (e: MouseEvent) => {
+      setIsPointer(true);
       setPos({ x: e.clientX, y: e.clientY });
 
       const target = e.target as HTMLElement | null;

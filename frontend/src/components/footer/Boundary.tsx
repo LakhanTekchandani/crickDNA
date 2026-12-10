@@ -1,7 +1,10 @@
 "use client";
-
-import Image from "next/image";
-import { motion, useScroll, useTransform } from "framer-motion";
+import {
+  motion,
+  useScroll,
+  useTransform,
+  useReducedMotion,
+} from "framer-motion";
 import { useRef } from "react";
 import styles from "./Boundary.module.css";
 
@@ -9,28 +12,49 @@ export function Boundary() {
   const field = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: field,
-    offset: ["start end", "end 92%"],
+    offset: ["start end", "end 76%"],
   });
-  const x = useTransform(scrollYProgress, [0, 1], ["0%", "100%"]);
-  const rotate = useTransform(scrollYProgress, [0, 1], [-520, 0]);
-  const y = useTransform(scrollYProgress, progress => {
-    const bounce = progress < .58 ? progress / .58 : (progress - .58) / .42;
-    const height = progress < .58 ? 155 : 76;
-    return -4 * height * bounce * (1 - bounce) + "%";
-  });
-  const lift = useTransform(scrollYProgress, [0, .8], ["90%", "0%"]);
-
+  const reduced = useReducedMotion();
+  const t = useTransform(scrollYProgress, [0, 1], [0.05, 0.83]);
+  const left = useTransform(t, (v) => v * 1200);
+  const top = useTransform(t, (v) => 250 - 560 * v * (1 - v));
+  const angle = useTransform(t, (v) => v * 1250);
+  const offset = useTransform(t, (v) => -120 + v * 200);
   return (
-    <div ref={field} aria-hidden="true" className={styles.field}>
-      <div className={styles.track}>
-        <motion.div style={{ x }}>
-          <motion.div className={styles.ball} style={{ y, rotate }}>
-            <Image src="/red-leather-ball.webp" alt="" fill sizes="72px" />
-          </motion.div>
-        </motion.div>
-      </div>
-      <div className={styles.mask}>
-        <motion.div style={{ y: lift }}>Crick<em>DNA</em></motion.div>
+    <div ref={field} aria-hidden className={styles.field}>
+      <svg viewBox="0 0 1200 400">
+        <path
+          id="rope"
+          d="M0 250 Q600 -30 1200 250"
+          stroke="#fff9ea"
+          strokeWidth="3"
+          fill="none"
+        />
+        <text
+          dy="-46"
+          fill="ivory"
+          fontSize="17"
+          fontWeight="700"
+          letterSpacing="4"
+        >
+          <motion.textPath href="#rope" startOffset={reduced ? 0 : offset}>
+            TRAIN SMARTER • PLAY BETTER • DISCOVER YOUR DNA • TRAIN SMARTER •
+            PLAY BETTER
+          </motion.textPath>
+        </text>
+        <motion.g style={{ x: reduced ? 996 : left, y: reduced ? 171 : top }}>
+          <motion.image
+            href="/red-leather-ball.webp"
+            x="-39"
+            y="-39"
+            width="78"
+            height="80"
+            style={{ rotate: reduced ? 0 : angle }}
+          />
+        </motion.g>
+      </svg>
+      <div>
+        Crick<em>DNA</em>
       </div>
     </div>
   );

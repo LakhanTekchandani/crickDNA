@@ -46,6 +46,7 @@ export const GooeyNav: React.FC = () => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 20);
     };
+    handleScroll();
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
@@ -69,7 +70,7 @@ export const GooeyNav: React.FC = () => {
             toggle.current?.focus();
           }
         }}
-        className={cn("fixed inset-x-0 top-0 z-40 border-b border-[#d0cec4] bg-[#faf8f2] px-[5vw] text-[#171c19]", scrolled ? "py-2" : "py-3")}
+        className={cn("fixed inset-x-0 top-0 z-40 border-b px-[5vw] transition-colors", pathname === "/" && !scrolled && !mobileOpen ? "hero-nav border-white/20 bg-black/20 text-white py-3" : "border-[#d0cec4] bg-[#faf8f2] text-[#171c19] py-2")}
       >
         <div className="mx-auto flex max-w-[82rem] items-center justify-between">
           <Link href="/" className="inline-flex min-h-11 items-center text-[1.65rem] font-extrabold tracking-[-.035em]">
@@ -103,7 +104,7 @@ export const GooeyNav: React.FC = () => {
             aria-controls="mobile-navigation"
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen(open => !open)}
-            className="min-[56rem]:hidden relative p-2.5 text-[#171c19] border border-[#aaa99e] focus-visible:outline-2 focus-visible:outline-emerald-300"
+            className="min-[56rem]:hidden relative p-2.5 border border-[#aaa99e] focus-visible:outline-2 focus-visible:outline-emerald-300"
             aria-label="Toggle menu"
           >
             {mobileOpen ? <X className="w-6 h-6 text-[#ba5148]" /> : <Menu className="w-6 h-6" />}

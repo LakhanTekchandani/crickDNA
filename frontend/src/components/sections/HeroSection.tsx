@@ -1,3 +1,4 @@
+"use client";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
@@ -5,24 +6,67 @@ import styles from "./Editorial.module.css";
 
 export function HeroSection() {
   return (
-    <section className={styles.hero}>
-      <div className={styles.heroGrid}>
-        <div className={styles.lead}>
-          <p className={styles.kicker}>Cricket training</p>
-          <h1>Back to<br />the <em>nets.</em></h1>
-          <p className={styles.deck}>What did your last innings tell you? Find the strength or speed work to take into your next session.</p>
-          <div className={styles.actions}>
-            <Link className={styles.primary} href="/assessment">Find my training program <ArrowUpRight size={18} /></Link>
-            <Link className={styles.secondary} href="/training">Browse programs</Link>
+    <section>
+      <div className={styles.hero}>
+        <Image
+          src="/drive.webp"
+          alt="A batter playing a cover drive"
+          fill
+          preload
+          sizes="100vw"
+        />
+        <div className="relative">
+          <h1>
+            {["Every player", "has a", "different DNA."].map((line, i) => (
+              <span key={line} className="block">
+                {line.split(" ").map((word) => (
+                  <span
+                    key={word}
+                    style={{
+                      animationDelay: i * 140 + line.indexOf(word) * 12 + "ms",
+                    }}
+                  >
+                    {word}{" "}
+                  </span>
+                ))}
+              </span>
+            ))}
+          </h1>
+          <p>Discover yours. Find the right training for your next innings.</p>
+          <div className="flex items-center gap-5 flex-wrap">
+            <Link
+              className={styles.action}
+              href="/assessment"
+              onPointerMove={(e) => {
+                if (
+                  e.pointerType !== "mouse" ||
+                  matchMedia("(prefers-reduced-motion: reduce)").matches
+                )
+                  return;
+                const box = e.currentTarget.getBoundingClientRect();
+                e.currentTarget.style.translate = [
+                  (e.clientX - box.left - box.width / 2) * 0.09 + "px",
+                  (e.clientY - box.top - box.height / 2) * 0.2 + "px",
+                ].join(" ");
+              }}
+              onPointerLeave={(e) => (e.currentTarget.style.translate = "")}
+            >
+              Find my program <ArrowUpRight size={19} />
+            </Link>
+            <Link
+              className="underline underline-offset-4 font-semibold"
+              href="/training"
+            >
+              Browse programs
+            </Link>
           </div>
         </div>
-        <figure className={styles.portrait}>
-          <Image src="/batting-practice.webp" alt="A helmeted batter watching the bowler from the crease" fill preload sizes="(max-width: 740px) 90vw, (max-width: 1458px) 46vw, 660px" />
-        </figure>
       </div>
       <nav className={styles.index} aria-label="On this page">
-        <a href="#intelligence">The approach</a><a href="#performance">Player scorecards</a>
-        <a href="#match">Match reading</a><a href="#training">Training programs</a>
+        <a href="#intelligence">The approach</a>
+        <a href="#performance">Player scorecards</a>
+        <a href="#match">Match reading</a>
+        <a href="#training">Training programs</a>
       </nav>
     </section>
   );

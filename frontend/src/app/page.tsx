@@ -10,7 +10,7 @@ import { Footer } from "@/components/footer/Footer";
 
 export default function Home() {
   return (
-    <div className="relative min-h-screen bg-[#070a12] text-slate-100 selection:bg-emerald-500 selection:text-slate-950">
+    <div className="relative min-h-screen bg-[#faf8f2] text-[#172820]">
       {/* Main Navbar */}
       <GooeyNav />
 

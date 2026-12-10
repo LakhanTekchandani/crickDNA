@@ -1,34 +1,34 @@
 .field {
-  margin: 2rem auto 0;
-  max-width: 82rem;
-  container-type: inline-size;
-  color: #202d26;
-}
-.track {
-  padding-right: 6cqw;
-  padding-top: 10cqw;
-  border-bottom: 2px solid #982d2c;
-}
-.ball {
   position: relative;
-  width: 6cqw;
-  aspect-ratio: 246 / 255;
-}
-.mask {
+  aspect-ratio: 3;
   overflow: hidden;
+  background:
+    linear-gradient(#00140f44, #06241bb3 62%, #09271e),
+    url("/boundary.webp") center 10%/cover;
+}
+.field svg {
+  width: 100%;
+  position: absolute;
+  inset: 0;
+}
+.field div {
+  position: absolute;
+  inset: auto 0 7%;
   text-align: center;
-  font: 850 21cqw/1.12 system-ui, sans-serif;
-  letter-spacing: -.085em;
+  font:
+    800 16vw/1 Barlow,
+    sans-serif;
+  letter-spacing: -0.035em;
 }
-.mask em {
-  color: #982d2c;
-  font-family: Georgia, serif;
-  font-weight: 500;
-  margin-left: .055em;
-  letter-spacing: -.065em;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .track > div { transform: translateX(100%) !important; }
-  .ball, .mask > div { transform: none !important; }
+@media (max-width: 640px) {
+  .field {
+    aspect-ratio: 2.1;
+  }
+  .field svg {
+    width: 130%;
+    left: -15%;
+  }
+  .field div {
+    font-size: 21vw;
+  }
 }
