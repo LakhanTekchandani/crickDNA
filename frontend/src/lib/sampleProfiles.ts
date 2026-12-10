@@ -1,0 +1,94 @@
+interface PlayerProfile {
+  name: string;
+  role: string;
+  avatar: string;
+  stats: {
+    label: string;
+    value: string;
+    sub: string;
+  }[];
+  form: number[];
+  recentMatches: { opponent: string; performance: string; result: string }[];
+}
+
+export const profiles: Record<string, PlayerProfile> = {
+  batter: {
+    name: "Arya Sharma",
+    role: "Top-Order Aggressor",
+    avatar: "AS",
+    stats: [
+      { label: "Strike Rate", value: "158.4", sub: "+12% vs Pace" },
+      { label: "Batting Avg", value: "48.2", sub: "Last 10 Innings" },
+      { label: "Control Index", value: "89%", sub: "Minimal Edge %" },
+      { label: "Max Bat Speed", value: "144 km/h", sub: "99th Percentile" },
+    ],
+    form: [68, 42, 104, 18, 85, 74],
+    recentMatches: [
+      {
+        opponent: "Vs Sydney Strikers",
+        performance: "104 (52b)",
+        result: "MOTM",
+      },
+      { opponent: "Vs London Knights", performance: "85 (41b)", result: "WON" },
+      { opponent: "Vs Mumbai Titans", performance: "74 (38b)", result: "WON" },
+    ],
+  },
+  bowler: {
+    name: "Vikram Malhotra",
+    role: "Express Seam Specialist",
+    avatar: "VM",
+    stats: [
+      { label: "Avg Velocity", value: "146.2 km/h", sub: "Peak 151.8 km/h" },
+      { label: "Economy Rate", value: "6.42", sub: "Death Overs 7.1" },
+      { label: "Wickets / Match", value: "2.8", sub: "Strike Rate 14.2" },
+      { label: "Seam Deviation", value: "3.4°", sub: "Both Directions" },
+    ],
+    form: [3, 2, 4, 1, 3, 2],
+    recentMatches: [
+      {
+        opponent: "Vs Melbourne Stars",
+        performance: "4/22 (4.0 ov)",
+        result: "MOTM",
+      },
+      {
+        opponent: "Vs Delhi Capitals",
+        performance: "3/18 (4.0 ov)",
+        result: "WON",
+      },
+      {
+        opponent: "Vs Perth Scorchers",
+        performance: "2/29 (4.0 ov)",
+        result: "WON",
+      },
+    ],
+  },
+  allrounder: {
+    name: "Karan Verma",
+    role: "Pace All-Rounder",
+    avatar: "KV",
+    stats: [
+      { label: "Impact Rating", value: "94.8", sub: "Top 1% Impact" },
+      { label: "Runs / Innings", value: "38.6", sub: "SR 148.2" },
+      { label: "Wickets Total", value: "34", sub: "Econ 7.2" },
+      { label: "Fielding Efficiency", value: "96.2%", sub: "14 Direct Hits" },
+    ],
+    form: [54, 32, 71, 45, 88, 62],
+    recentMatches: [
+      {
+        opponent: "Vs Brisbane Heat",
+        performance: "71* (32b) & 2/24",
+        result: "MOTM",
+      },
+      {
+        opponent: "Vs Gujarat Kings",
+        performance: "45 (22b) & 1/19",
+        result: "WON",
+      },
+      {
+        opponent: "Vs Auckland Aces",
+        performance: "88 (44b) & 3/31",
+        result: "MOTM",
+      },
+    ],
+  },
+};
