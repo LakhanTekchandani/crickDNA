@@ -5,7 +5,12 @@
 }
 .studio::backdrop { background: #101115; }
 .studio[open] { display: grid; place-items: center; animation: curtain 4.35s both; }
-.skip { position: absolute; z-index: 2; right: 5vw; top: 24px; min-height: 44px; padding: 0 12px; border-bottom: 1px solid #998a83; }
+[data-intro="pending"] ~ .studio:not([open]) {
+  display: grid;
+  place-items: center;
+  z-index: 1000;
+}
+[data-intro="pending"] ~ .studio:not([open]) * { animation-play-state: paused; }
 .stage { display: grid; place-items: center; position: relative; width: 100%; }
 .mark, .flight { grid-area: 1/1; }
 .flight { position: relative; width: clamp(180px, 36vw, 275px); aspect-ratio: 247/256; animation: approach 1.55s cubic-bezier(.18,.68,.22,1) both; }
