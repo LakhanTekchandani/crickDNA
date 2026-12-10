@@ -1,3 +1,4 @@
+import { connectDatabase } from "./database.js";
 import { assessments } from "./assessments.js";
 import { contact } from "./contact.js";
 import { profile } from "./profile.js";
@@ -33,6 +34,18 @@ export function createApp(origin: string) {
     }
     next();
   });
+  app.get("/", (_req, res) => {
+    res.json({ service: "CrickDNA API", health: "/api/health" });
+  });
+  app.use(["/api/health", "/api/auth", "/api/profile", "/api/contact", "/api/assessments"], async (_req, res, next) => {
+    try {
+      await connectDatabase();
+      next();
+    } catch (error) {
+      console.error("Database startup failed", error instanceof Error && /^(Set MONGODB_URI|Invalid DNS_SERVERS|MongoDB )/.test(error.message) ? error.message : "Check database indexes");
+      res.status(503).json({ status: "unavailable", database: "disconnected" });
+    }
+  });
   app.use("/api/auth", authRouter());
   app.use("/api/profile", profile);
   app.use("/api/programs", programRoutes);
@@ -61,3 +74,10 @@ export function createApp(origin: string) {
   app.use(handleError);
   return app;
 }
+
+const origin = process.env.FRONTEND_ORIGIN?.trim().replace(/\/$/, "") ||
+  (process.env.VERCEL ? "https://crick-dna.vercel.app" : "http://localhost:3000");
+if (!/^https?:\/\//.test(origin) || URL.parse(origin)?.origin !== origin) {
+  throw new Error("Invalid FRONTEND_ORIGIN");
+}
+export default createApp(origin);
