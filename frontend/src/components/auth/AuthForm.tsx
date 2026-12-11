@@ -59,18 +59,18 @@ export function AuthForm({ signup = false }: { signup?: boolean }) {
             </div>
           ) : (
             <form onSubmit={submit} className="grid gap-5">
-              <h1>{signup ? "Your journey starts here." : "Welcome back"}</h1>
+              <h1>{signup ? "Create your account" : "Welcome back"}</h1>
               <label className="grid gap-2 font-semibold">
                 Email address
                 <div className="relative">
-                  <Mail aria-hidden className="absolute left-4 top-4" />
+                  <Mail aria-hidden size={18} className="absolute left-4 top-1/2 -translate-y-1/2" />
                   <input
                     name="email"
                     type="email"
                     required
                     maxLength={254}
                     autoComplete="email"
-                    className="rounded-md border border-[#92988f] bg-[#faf9f5] p-3 pl-14 font-normal"
+                    className="rounded-lg pl-12 pr-3"
                   />
                 </div>
               </label>
@@ -88,7 +88,7 @@ export function AuthForm({ signup = false }: { signup?: boolean }) {
                     maxLength={256}
                     autoComplete={signup ? "new-password" : "current-password"}
                     aria-describedby={signup ? "hint" : undefined}
-                    className="w-full rounded-md border border-[#92988f] bg-[#faf9f5] p-3 pr-14"
+                    className="rounded-lg pl-4 pr-14"
                   />
                   <button
                     type="button"
@@ -100,8 +100,8 @@ export function AuthForm({ signup = false }: { signup?: boolean }) {
                   </button>
                 </div>
                 {signup && (
-                  <p id="hint" className="mt-2 text-sm text-stone-200">
-                    Use 15–256 characters. A few unrelated words work well.
+                  <p id="hint" className="mt-2 text-[0.8125rem] text-stone-200">
+                    Use 15–256 characters.
                   </p>
                 )}
               </div>
