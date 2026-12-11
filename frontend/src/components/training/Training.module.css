@@ -274,7 +274,6 @@
   }
 }
 .masthead h1,
-.auth h1,
 .guide h2,
 .flow h2 {
   font:
@@ -283,37 +282,12 @@
   letter-spacing: -0.02em;
   text-transform: uppercase;
 }
-.auth {
-  display: grid;
-  background: white;
-  overflow: hidden;
-  border-radius: 1rem;
-  margin-top: 2vw;
-  border: 1px solid #deddd3;
-}
-.auth section {
-  align-self: center;
-  border: 0;
-  width: 100%;
-  max-width: 34rem;
-  margin: auto;
-  min-width: 0;
-}
-.auth h1,
+
 .guide h2,
 .flow h2 {
   font-size: clamp(2rem, 4vw, 4rem);
 }
-.auth > div {
-  grid-row: 1;
-}
-.auth input {
-  min-width: 0;
-  width: 100%;
-}
-.auth input:focus {
-  outline: 2px solid #982d2c;
-}
+
 .guide {
   display: grid;
   gap: 2rem;
@@ -337,17 +311,14 @@
 .guide nav a:hover {
   text-decoration: underline;
 }
-.guide section[id] {
+.guide [id] {
   scroll-margin-top: 9rem;
   padding-block: 1.5rem;
 }
-.guide section:target h2 {
+.guide :target {
   color: #982d2c;
 }
 @media (min-width: 1024px) {
-  .auth {
-    grid-template-columns: 1fr 1fr;
-  }
   .guide {
     grid-template-columns: 16rem 1fr;
   }
@@ -358,13 +329,10 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .auth form,
   .step {
     animation: step-in 0.55s ease-out backwards;
   }
-  .auth img {
-    animation: zoom-out 0.85s ease-out;
-  }
+
   .choice:hover {
     translate: 0.3rem;
   }
@@ -373,11 +341,6 @@
   from {
     opacity: 0;
     transform: translateY(16px);
-  }
-}
-@keyframes zoom-out {
-  from {
-    scale: 1.08;
   }
 }
 
@@ -445,37 +408,6 @@
 .choice:after {
   content: "→";
 }
-.chart {
-  display: flex;
-  gap: 2%;
-  height: 15rem;
-  border-bottom: 1px solid #d2dbd3;
-}
-.chart button {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: end;
-  gap: 4px;
-  align-items: center;
-  font-size: 0.875rem;
-}
-.chart span {
-  display: block;
-  width: 80%;
-  background: #819b8a;
-  border-radius: 0.4rem 0.4rem 0 0;
-}
-.chart button:is([aria-pressed="true"], :hover) span {
-  background: #982d2c;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .chart span {
-    transition:
-      height 0.45s,
-      background 0.2s;
-  }
-}
 @media (min-width: 900px) {
   .flow {
     grid-template-columns: minmax(16rem, 1fr) minmax(0, 2.5fr);
@@ -494,5 +426,92 @@
   }
   .flow aside img {
     width: 72px;
+  }
+}
+
+.exercises button {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding: 1.1rem;
+  color: #183b2f;
+  border-top: 1px solid #d8dace;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.exercises button[aria-expanded="true"] {
+  background: #17392e;
+  color: ivory;
+}
+.exercises li {
+  padding: 1rem;
+  border-bottom: 1px solid #e4e4da;
+}
+.chart {
+  display: flex;
+  position: relative;
+  height: clamp(13rem, 26vw, 21rem);
+  margin-bottom: 2rem;
+}
+.chart svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: calc(100% - 2rem);
+}
+.chart button {
+  z-index: 1;
+  flex: 1;
+  display: grid;
+  align-items: end;
+  font-weight: 700;
+}
+.chart button[aria-pressed="true"] {
+  color: #982d2c;
+  text-decoration: underline;
+}
+.flow aside ol {
+  counter-reset: phase;
+}
+.flow aside li {
+  counter-increment: phase;
+}
+.flow aside li:before {
+  content: counter(phase);
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid #b5c4be;
+  border-radius: 50%;
+  width: 1.7rem;
+  height: 1.7rem;
+  margin-right: 0.6rem;
+}
+.flow aside [aria-current]:before {
+  background: #b62c2b;
+  border-color: #ffada5;
+}
+.result {
+  border-radius: 0.7rem;
+  background: #103526;
+  color: ivory;
+  padding: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+.result strong {
+  font:
+    800 3rem Barlow,
+    sans-serif;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .exercises ul:not([hidden]),
+  .chart svg {
+    animation: step-in 0.35s ease-out;
+  }
+  .flow aside li {
+    transition:
+      color 0.3s,
+      border-color 0.3s;
   }
 }

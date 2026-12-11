@@ -4,9 +4,9 @@ import Link from "next/link";
 import Image from "next/image";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, ArrowUpRight } from "lucide-react";
+import { Mail, Eye, EyeOff, ArrowUpRight } from "lucide-react";
 import { useSession } from "./Session";
-import styles from "@/components/training/Training.module.css";
+import styles from "./Account.module.css";
 
 export function AuthForm({ signup = false }: { signup?: boolean }) {
   const { user, loading, authenticate } = useSession();
@@ -40,104 +40,153 @@ export function AuthForm({ signup = false }: { signup?: boolean }) {
   }
 
   return (
-    <div className={styles.auth}>
-      <section className={styles.sheet}>
-        {user ? (
-          <div className="space-y-5">
-            <h1>Signed in</h1>
-            <p className="break-all">{user.email}</p>
-            <Link className={styles.primary} href="/training">
-              Explore training
-            </Link>
-          </div>
-        ) : (
-          <form onSubmit={submit} className="grid gap-5">
-            <h1>{signup ? "Create account" : "Welcome back"}</h1>
-            <label className="grid gap-2 font-semibold">
-              Email address
-              <input
-                name="email"
-                type="email"
-                required
-                maxLength={254}
-                autoComplete="email"
-                className="rounded-md border border-[#92988f] bg-[#faf9f5] p-3 font-normal"
-              />
-            </label>
-            <div>
-              <label htmlFor="password" className="font-semibold">
-                Password
+    <main className={styles.account}>
+      <header>
+        <Link href="/">CrickDNA</Link>
+        <Link href="/">Back to home ↗</Link>
+      </header>
+      <div className={styles.grid + " " + (signup ? styles.signup : "")}>
+        <section>
+          {user ? (
+            <div className="space-y-5">
+              <h1>Signed in</h1>
+              <p className="break-all">{user.email}</p>
+              <Link className={styles.primary} href="/training">
+                Explore training
+              </Link>
+            </div>
+          ) : (
+            <form onSubmit={submit} className="grid gap-5">
+              <h1>{signup ? "Your journey starts here." : "Welcome back"}</h1>
+              <label className="grid gap-2 font-semibold">
+                Email address
+                <div className="relative">
+                  <Mail aria-hidden className="absolute left-4 top-4" />
+                  <input
+                    name="email"
+                    type="email"
+                    required
+                    maxLength={254}
+                    autoComplete="email"
+                    className="rounded-md border border-[#92988f] bg-[#faf9f5] p-3 pl-14 font-normal"
+                  />
+                </div>
               </label>
-              <div className="relative mt-2">
-                <input
-                  id="password"
-                  name="password"
-                  type={visible ? "text" : "password"}
-                  required
-                  minLength={signup ? 15 : 1}
-                  maxLength={256}
-                  autoComplete={signup ? "new-password" : "current-password"}
-                  aria-describedby={signup ? "hint" : undefined}
-                  className="w-full rounded-md border border-[#92988f] bg-[#faf9f5] p-3 pr-14"
-                />
-                <button
-                  type="button"
-                  onClick={() => setVisible(!visible)}
-                  aria-label={visible ? "Hide password" : "Show password"}
-                  className="absolute inset-y-0 right-0 px-4"
-                >
-                  {visible ? <EyeOff size={19} /> : <Eye size={19} />}
-                </button>
+              <div>
+                <label htmlFor="password" className="font-semibold">
+                  Password
+                </label>
+                <div className="relative mt-2">
+                  <input
+                    id="password"
+                    name="password"
+                    type={visible ? "text" : "password"}
+                    required
+                    minLength={signup ? 15 : 1}
+                    maxLength={256}
+                    autoComplete={signup ? "new-password" : "current-password"}
+                    aria-describedby={signup ? "hint" : undefined}
+                    className="w-full rounded-md border border-[#92988f] bg-[#faf9f5] p-3 pr-14"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setVisible(!visible)}
+                    aria-label={visible ? "Hide password" : "Show password"}
+                    className="absolute inset-y-0 right-0 px-4"
+                  >
+                    {visible ? <EyeOff size={19} /> : <Eye size={19} />}
+                  </button>
+                </div>
+                {signup && (
+                  <p id="hint" className="mt-2 text-sm text-stone-200">
+                    Use 15–256 characters. A few unrelated words work well.
+                  </p>
+                )}
               </div>
-              {signup && (
-                <p id="hint" className="mt-2 text-sm text-[#555c55]">
-                  Use 15–256 characters. A few unrelated words work well.
+              {error && (
+                <p role="alert" className="text-red-200">
+                  {error}
                 </p>
               )}
-            </div>
-            {error && (
-              <p role="alert" className="text-[#982d2c]">
-                {error}
-              </p>
-            )}
-            <button
-              type="submit"
-              disabled={busy || loading}
-              className={styles.primary}
-            >
-              {busy ? "Please wait…" : action} <ArrowUpRight size={18} />
-            </button>
-            <p>
-              {signup ? "Already registered? " : "New to CrickDNA? "}
-              <Link
-                className="font-semibold underline underline-offset-4"
-                href={alternate}
-                onClick={(event) => {
-                  if (
-                    new URLSearchParams(window.location.search).get("from") ===
-                    "assessment"
-                  ) {
-                    event.preventDefault();
-                    router.push(alternate + "?from=assessment");
-                  }
-                }}
+              <button
+                type="submit"
+                disabled={busy || loading}
+                className={styles.primary}
               >
-                {signup ? "Log in" : "Create a free account"}
-              </Link>
-            </p>
-          </form>
-        )}
-      </section>
-      <div className="relative min-h-40 overflow-hidden lg:min-h-[34rem]">
-        <Image
-          src={signup ? "/player-3.webp" : "/player-0.webp"}
-          preload
-          fill
-          sizes="(min-width: 1024px) 45vw, 90vw"
-          alt=""
-          className="object-cover object-[50%_30%]"
-        />
+                {busy ? "Please wait…" : action} <ArrowUpRight size={18} />
+              </button>
+              <p>
+                {signup ? "Already registered? " : "New to CrickDNA? "}
+                <Link
+                  className="font-semibold underline underline-offset-4"
+                  href={alternate}
+                  onClick={(event) => {
+                    if (
+                      new URLSearchParams(window.location.search).get(
+                        "from",
+                      ) === "assessment"
+                    ) {
+                      event.preventDefault();
+                      router.push(alternate + "?from=assessment");
+                    }
+                  }}
+                >
+                  {signup ? "Log in" : "Create a free account"}
+                </Link>
+              </p>
+            </form>
+          )}
+        </section>
+        <div className={styles.art} aria-hidden>
+          {signup ? (
+            ["/boundary.webp", "/nets-1.webp", "/nets-0.webp"].map((src) => (
+              <div key={src} className={styles.print}>
+                <Image
+                  src={src}
+                  fill
+                  alt=""
+                  sizes="(max-width:760px) 180px, 38vw"
+                />
+              </div>
+            ))
+          ) : (
+            <div
+              className={styles.card}
+              onPointerMove={(event) => {
+                if (matchMedia("(prefers-reduced-motion: reduce)").matches)
+                  return;
+                const card = event.currentTarget;
+                const box = card.getBoundingClientRect();
+                const x = (event.clientX - box.left) / box.width;
+                const y = (event.clientY - box.top) / box.height;
+                card.style.transform =
+                  "rotate(-5deg) rotateY(" +
+                  (x - 0.5) * 24 +
+                  "deg) rotateX(" +
+                  (0.5 - y) * 24 +
+                  "deg)";
+                card.style.setProperty("--shine", x * 100 + "%");
+              }}
+              onPointerLeave={(e) => {
+                e.currentTarget.style.removeProperty("transform");
+                e.currentTarget.style.removeProperty("--shine");
+              }}
+            >
+              <Image
+                src="/player-0.webp"
+                alt=""
+                fill
+                preload
+                sizes="(max-width:760px) 180px, 38vw"
+              />
+              <b>CrickDNA</b>
+              <strong>
+                Arya Sharma<small>Top-order batter</small>
+              </strong>
+            </div>
+          )}
+        </div>
       </div>
-    </div>
+    </main>
   );
 }

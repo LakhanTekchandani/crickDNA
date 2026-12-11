@@ -1,10 +1,10 @@
+import { Exercises } from "@/components/training/Exercises";
 import styles from "@/components/training/Training.module.css";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { programs } from "@/lib/training";
 import { TrainingPage } from "@/components/training/TrainingPage";
 
-const phases = ["Warm-up", "Main workout", "Cool-down"];
 const samples = [
   [
     [
@@ -50,35 +50,22 @@ export default async function Page({ params }: Props) {
     <TrainingPage title={program.name}>
       <div className={styles.guide}>
         <nav aria-label="Exercise sections">
-          {phases.map((phase, i) => (
-            <a key={phase} href={"#phase-" + i}>
-              {phase}
-            </a>
-          ))}
+          <a href="#overview">Overview</a>
+          <a href="#focus">Focus</a>
+          <a href="#exercises">Exercises</a>
         </nav>
         <article className={styles.sheet}>
           <div className={styles.detail}>
-            <h2>{program.goal}</h2>
+            <h2 id="overview">{program.goal}</h2>
             <p>{program.description}</p>
-            <h3>Training focus</h3>
+            <h3 id="focus">Training focus</h3>
             <p>{program.focus}</p>
             <h3>What you’ll work on</h3>
             <p>{program.outcomes}</p>
-            <h3>Exercise library preview</h3>
-            {phases.map((phase, i) => (
-              <section id={"phase-" + i} key={phase}>
-                <h2>{phase}</h2>
-                <ul>
-                  {samples[program.slug === "batsman-strength" ? 0 : 1][i].map(
-                    (name) => (
-                      <li className="border-b border-stone-200 py-4" key={name}>
-                        {name}
-                      </li>
-                    ),
-                  )}
-                </ul>
-              </section>
-            ))}
+            <h3 id="exercises">Exercise library preview</h3>
+            <Exercises
+              groups={samples[program.slug === "batsman-strength" ? 0 : 1]}
+            />
             <div className={styles.actions}>
               <Link className={styles.primary} href="/assessment">
                 Check my program fit

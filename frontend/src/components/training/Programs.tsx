@@ -1,3 +1,4 @@
+"use client";
 import Image from "next/image";
 import editorial from "../sections/Editorial.module.css";
 import { ArrowUpRight } from "lucide-react";
@@ -9,7 +10,17 @@ export function ProgramCards() {
   return (
     <div className={editorial.cards}>
       {programs.map((program) => (
-        <Link key={program.slug} href={`/training/${program.slug}`}>
+        <Link
+          onPointerMove={(e) => {
+            const box = e.currentTarget.getBoundingClientRect();
+            e.currentTarget.style.setProperty(
+              "--spot",
+              e.clientX - box.left + "px " + (e.clientY - box.top) + "px",
+            );
+          }}
+          key={program.slug}
+          href={`/training/${program.slug}`}
+        >
           <Image
             src={
               program.slug === "batsman-strength"

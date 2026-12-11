@@ -11,6 +11,12 @@ export default function Dashboard() {
   const [match, setMatch] = useState(5);
   const player = profiles[role];
   const unit = role === "bowler" ? "wickets" : "runs";
+  const peak = Math.max(1, ...player.form);
+  const points = player.form.map((value, i) => [
+    50 + i * 100,
+    180 - (155 * value) / peak,
+  ]);
+  const path = "M" + points.map((point) => point.join(",")).join(" L");
   return (
     <TrainingPage title="Player dashboard" section="Dashboard">
       <p className="mb-6">Preview with sample players and match data.</p>
@@ -58,19 +64,49 @@ export default function Dashboard() {
             role="group"
             aria-label="Select a match"
           >
+            <svg aria-hidden viewBox="0 0 600 200" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="fill" x1="0" y1="0" x2="0" y2="1">
+                  <stop stopColor="#266c51" stopOpacity=".5" />
+                  <stop offset="1" stopColor="#266c51" stopOpacity=".04" />
+                </linearGradient>
+              </defs>
+              {[40, 90, 140, 190].map((y) => (
+                <path
+                  key={y}
+                  d={"M0 " + y + "h600"}
+                  stroke="#ccc"
+                  strokeDasharray="5 6"
+                />
+              ))}
+              <path fill="url(#fill)" d={path + " L550 200 H50 Z"} />
+              <path d={path} stroke="#174735" strokeWidth="4" fill="none" />
+              <path
+                d={"M" + points[match][0] + " 0v200"}
+                stroke="#982d2c"
+                strokeDasharray="4 4"
+              />
+              {points.map(([x, y], i) => (
+                <circle
+                  key={x}
+                  cx={x}
+                  cy={y}
+                  r={i === match ? 10 : 6}
+                  fill={i === match ? "#a92b28" : "#164c3a"}
+                  stroke="white"
+                  strokeWidth="3"
+                />
+              ))}
+            </svg>
             {player.form.map((score, i) => (
               <button
                 key={i}
                 aria-pressed={match === i}
                 aria-label={`Match ${i + 1}, ${score} ${unit}`}
+                onMouseEnter={() => setMatch(i)}
+                onFocus={() => setMatch(i)}
                 onClick={() => setMatch(i)}
               >
-                {score}
-                <span
-                  style={{
-                    height: (75 * score) / Math.max(...player.form) + "%",
-                  }}
-                />
                 {i + 1}
               </button>
             ))}
