@@ -11,13 +11,14 @@ import mongoose from "mongoose";
 
 export function createApp(origin: string) {
   const app = express();
+  if (process.env.VERCEL) app.set("trust proxy", 1);
   app.disable("x-powered-by");
   app.use((req, res, next) => {
     const start = Date.now();
     res.once("finish", () => console.info(req.method, res.statusCode, Date.now() - start, "ms"));
     next();
   });
-  app.use(cors({ origin, credentials: true }));
+  app.use(cors({ origin: (incoming, allow) => allow(null, incoming === origin), credentials: true }));
   app.use(rateLimit({
     windowMs: 60_000,
     limit: 120,
@@ -75,8 +76,12 @@ export function createApp(origin: string) {
   return app;
 }
 
-const origin = process.env.FRONTEND_ORIGIN?.trim().replace(/\/$/, "") ||
-  (process.env.VERCEL ? "https://crick-dna.vercel.app" : "http://localhost:3000");
+const localOrigin = "http://localhost:3000";
+const configured = process.env.FRONTEND_ORIGIN?.trim().replace(/\/$/, "");
+// The local setup template may also be present in Vercel's environment.
+const origin = process.env.VERCEL && (!configured || configured === localOrigin)
+  ? "https://crick-dna.vercel.app"
+  : configured || localOrigin;
 if (!/^https?:\/\//.test(origin) || URL.parse(origin)?.origin !== origin) {
   throw new Error("Invalid FRONTEND_ORIGIN");
 }

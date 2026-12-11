@@ -1,6 +1,7 @@
 import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { Router, type RequestHandler } from "express";
-import { rateLimit } from "express-rate-limit";
+import { AuthWindow } from "./authWindow.js";
+import { ipKeyGenerator, rateLimit } from "express-rate-limit";
 import { User } from "./user.js";
 
 const lifetime = 7 * 24 * 60 * 60 * 1000;
@@ -40,8 +41,29 @@ export const requireUser: RequestHandler = async (req, res, next) => {
 
 export function authRouter() {
   const router = Router();
+  const windowMs = 15 * 60_000;
   const attempts = rateLimit({
-    limit: 10, windowMs: 15 * 60_000, skipSuccessfulRequests: true,
+    standardHeaders: "draft-7", legacyHeaders: false,
+    keyGenerator: req => {
+      const address = ipKeyGenerator(req.ip || req.socket.remoteAddress || "unknown");
+      return Math.floor(Date.now() / windowMs) + ":" + digest(address);
+    },
+    store: {
+      async increment(key) {
+        const resetTime = new Date((Number(key.split(":")[0]) + 1) * windowMs);
+        const row = await AuthWindow.findOneAndUpdate(
+          { _id: key },
+          { $inc: { hits: 1 }, $setOnInsert: { expiresAt: resetTime } },
+          { upsert: true, returnDocument: "after" }
+        );
+        return { totalHits: row.hits, resetTime };
+      },
+      async decrement(key) {
+        await AuthWindow.updateOne({ _id: key, hits: { $gt: 0 } }, { $inc: { hits: -1 } });
+      },
+      async resetKey(key) { await AuthWindow.deleteOne({ _id: key }); }
+    },
+    limit: 10, windowMs, skipSuccessfulRequests: true,
     message: { error: "Too many attempts. Try again later." }
   });
 
