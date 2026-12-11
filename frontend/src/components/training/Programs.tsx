@@ -34,7 +34,10 @@ export function ProgramCards() {
           <div>
             <h3>{program.name}</h3>
             <p className="my-4">{program.description}</p>
-            <strong>Explore program ↗</strong>
+            <strong>
+              Explore program{" "}
+              <ArrowUpRight size={17} className="inline" aria-hidden />
+            </strong>
           </div>
         </Link>
       ))}
@@ -46,8 +49,14 @@ export function Programs() {
     <div className={styles.catalog}>
       <ProgramCards />
       <div className="flex flex-wrap gap-6 font-bold underline underline-offset-4">
-        <Link href="/dashboard">Sample dashboard ↗</Link>
-        <Link href="/coach">Coach preview ↗</Link>
+        <Link href="/dashboard">
+          Sample dashboard{" "}
+          <ArrowUpRight size={17} className="inline" aria-hidden />
+        </Link>
+        <Link href="/coach">
+          Coach preview{" "}
+          <ArrowUpRight size={17} className="inline" aria-hidden />
+        </Link>
       </div>
       <div data-scroll="panel" className={styles.callout}>
         <div>

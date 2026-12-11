@@ -43,7 +43,9 @@ export function AuthForm({ signup = false }: { signup?: boolean }) {
     <main className={styles.account}>
       <header>
         <Link href="/">CrickDNA</Link>
-        <Link href="/">Back to home ↗</Link>
+        <Link href="/">
+          Back to home <ArrowUpRight size={17} className="inline" aria-hidden />
+        </Link>
       </header>
       <div className={styles.grid + " " + (signup ? styles.signup : "")}>
         <section>

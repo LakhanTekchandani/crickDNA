@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { profiles } from "@/lib/sampleProfiles";
@@ -48,7 +49,8 @@ export default function Dashboard() {
           </label>
           <p>{player.role}</p>
           <Link href="/coach" className="underline">
-            Try the coach preview ↗
+            Try the coach preview{" "}
+            <ArrowUpRight size={17} className="inline" aria-hidden />
           </Link>
         </aside>
         <section className={styles.sheet}>
