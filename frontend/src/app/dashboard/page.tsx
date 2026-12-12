@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { profiles } from "@/lib/sampleProfiles";
 import { Counter } from "@/components/training/Counter";
+import { PlayerProfile } from "@/components/training/PlayerProfile";
 import { TrainingPage } from "@/components/training/TrainingPage";
 import styles from "@/components/training/Training.module.css";
 export default function Dashboard() {
@@ -20,6 +21,7 @@ export default function Dashboard() {
   const path = "M" + points.map((point) => point.join(",")).join(" L");
   return (
     <TrainingPage title="Player dashboard" section="Dashboard">
+      <PlayerProfile />
       <p className="mb-6">Preview with sample players and match data.</p>
       <div className={styles.flow}>
         <aside>

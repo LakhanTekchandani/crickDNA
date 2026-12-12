@@ -86,10 +86,13 @@ export const GooeyNav: React.FC = () => {
           </nav>
           <div className="flex items-center gap-2 sm:gap-4">
             {user ? (
+              <>
+              <Link href="/dashboard" className="hidden min-h-11 items-center text-sm font-semibold hover:text-[#982d2c] min-[56rem]:inline-flex">Dashboard</Link>
               <button onClick={logout} disabled={loggingOut} title={user.email}
                 className="min-h-11 px-2 text-sm font-semibold hover:text-[#982d2c]">
                 {loggingOut ? "Logging out…" : "Logout"}
               </button>
+              </>
             ) : (
               <Link href="/login" className="inline-flex min-h-11 items-center rounded-md border border-[#bdbdb3] px-3 text-sm font-semibold hover:border-[#982d2c] hover:text-[#982d2c]">
                 Login
@@ -116,7 +119,7 @@ export const GooeyNav: React.FC = () => {
         {/* Mobile Navigation Drawer */}
         <nav id="mobile-navigation" aria-label="Mobile" hidden={!mobileOpen} className="min-[56rem]:hidden absolute top-full inset-x-0 bg-[#202722] backdrop-blur-xl border-b border-slate-800 p-6 space-y-4 shadow-2xl animate-in slide-in-from-top-4 duration-200">
             <div className="flex flex-col space-y-2">
-              {[...navItems, { name: "Find my program", href: "/assessment" }].map((item) => {
+              {[...navItems, ...(user ? [{ name: "Dashboard", href: "/dashboard" }] : []), { name: "Find my program", href: "/assessment" }].map((item) => {
                 const isActive = pathname === item.href;
                 return (
                   <Link
