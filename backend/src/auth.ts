@@ -75,8 +75,12 @@ export function authRouter() {
         res.status(400).json({ error: "Enter a valid email address" });
         return;
       }
-      if (typeof password !== "string" || password.length > 256 || [...password].length < 15 || !password.trim()) {
-        res.status(400).json({ error: "Use a password of 15 to 256 characters" });
+      if (typeof password !== "string" || !password.length || password.length > 256) {
+        res.status(400).json({ error: "Enter a password up to 256 characters" });
+        return;
+      }
+      if (register && ([...password].length < 8 || !password.trim())) {
+        res.status(400).json({ error: "Use a password of 8 to 256 characters" });
         return;
       }
 
