@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSession } from "@/components/auth/Session";
 import { useTrainingData } from "./useTrainingData";
+import { MemberTrainer } from "./MemberTrainer";
 import type { programs } from "@/lib/training";
 import styles from "./Training.module.css";
 
@@ -25,7 +26,7 @@ function MemberStatus({ trainer, program }: { trainer: boolean; program?: Progra
     );
   }
   if (trainer) {
-    return <p role="status">Your training access is active. AI Trainer sessions are not available yet.</p>;
+    return <MemberTrainer program={program?.slug} />;
   }
   return <Link href={program ? `/coach?program=${program.slug}` : "/coach"} className={styles.primary}>Open AI Trainer</Link>;
 }
