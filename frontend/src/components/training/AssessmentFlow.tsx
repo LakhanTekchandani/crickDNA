@@ -173,9 +173,9 @@ export function AssessmentFlow({ chat = false }: { chat?: boolean }) {
               {user ? (
                 <Link
                   className={styles.primary}
-                  href={`/training/${program.slug}`}
+                  href={`/training?program=${program.slug}#training-access`}
                 >
-                  Explore training
+                  Start training
                 </Link>
               ) : (
                 <Link className={styles.primary} href="/signup?from=assessment">
@@ -322,7 +322,7 @@ export function AssessmentFlow({ chat = false }: { chat?: boolean }) {
               ))}
             </ol>
           )}
-          <Link className="underline underline-offset-4" href="/coach">
+          <Link className="underline underline-offset-4" href="/assessment/chat">
             Open chat view
           </Link>
         </aside>
@@ -337,7 +337,7 @@ export function AssessmentFlow({ chat = false }: { chat?: boolean }) {
     );
   return (
     <main className={ui.workspace}>
-      <nav aria-label="Training chats">
+      <nav aria-label="Assessment chats">
         <Link href="/">CrickDNA</Link>
         <button onClick={() => switchChat([])}>
           <Plus />
@@ -355,7 +355,7 @@ export function AssessmentFlow({ chat = false }: { chat?: boolean }) {
       </nav>
       <div className={ui.conversation}>
         <h1>
-          Training coach <span>Preview</span>
+          Program assessment <span>Preview</span>
         </h1>
         <div className={styles.flow + " !block"}>{content}</div>
         <p className="text-center text-sm text-stone-600">

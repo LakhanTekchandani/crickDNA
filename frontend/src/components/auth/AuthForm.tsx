@@ -6,6 +6,7 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Mail, Eye, EyeOff, ArrowUpRight } from "lucide-react";
 import { useSession } from "./Session";
+import { getProgramPreview } from "@/lib/training";
 import styles from "./Account.module.css";
 
 export function AuthForm({ signup = false }: { signup?: boolean }) {
@@ -28,10 +29,11 @@ export function AuthForm({ signup = false }: { signup?: boolean }) {
         email: String(data.get("email")).trim(),
         password: String(data.get("password")),
       });
-      const fromAssessment =
-        new URLSearchParams(window.location.search).get("from") ===
-        "assessment";
-      router.replace(fromAssessment ? "/assessment" : "/training");
+      const query = new URLSearchParams(window.location.search);
+      const from = query.get("from");
+      const program = getProgramPreview(query.get("program"));
+      const training = program ? `/training?program=${program.slug}#training-access` : "/training#training-access";
+      router.replace(from === "assessment" ? "/assessment" : from === "training" ? training : "/dashboard");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Please try again.");
     } finally {
@@ -123,13 +125,12 @@ export function AuthForm({ signup = false }: { signup?: boolean }) {
                   className="font-semibold underline underline-offset-4"
                   href={alternate}
                   onClick={(event) => {
-                    if (
-                      new URLSearchParams(window.location.search).get(
-                        "from",
-                      ) === "assessment"
-                    ) {
+                    const query = new URLSearchParams(window.location.search);
+                    const from = query.get("from");
+                    if (from === "assessment" || from === "training") {
                       event.preventDefault();
-                      router.push(alternate + "?from=assessment");
+                      const program = getProgramPreview(query.get("program"));
+                      router.push(`${alternate}?from=${from}${from === "training" && program ? "&program=" + program.slug : ""}`);
                     }
                   }}
                 >

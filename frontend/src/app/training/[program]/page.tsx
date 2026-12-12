@@ -1,4 +1,4 @@
-import { ProgramDetails } from "@/components/training/Exercises";
+import { ProgramDetails } from "@/components/training/ProgramDetails";
 import styles from "@/components/training/Training.module.css";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -24,13 +24,16 @@ export default async function Page({ params }: Props) {
         <nav aria-label="Exercise sections">
           <a href="#overview">Overview</a>
           <a href="#focus">Focus</a>
-          <a href="#exercises">Exercises</a>
+          <a href="#training-access">Training access</a>
         </nav>
         <article className={styles.sheet}>
           <div className={styles.detail}>
             <ProgramDetails slug={program.slug} />
-            <div className={styles.actions}>
-              <Link className={styles.primary} href="/assessment">
+            <div className={styles.actions} id="training-access">
+              <Link className={styles.primary} href={`/training?program=${program.slug}#training-access`}>
+                Start training
+              </Link>
+              <Link className={styles.link} href="/assessment">
                 Check my program fit
               </Link>
               <Link className={styles.link} href="/training">

@@ -151,18 +151,6 @@ programRoutes.get("/:slug", (req, res) => {
     res.status(404).json({ error: "Program not found" });
     return;
   }
-  res.json({ program });
-});
-programRoutes.get("/:slug/exercises", (req, res) => {
-  const program = catalog.find(item => item.slug === req.params.slug);
-  if (!program) {
-    res.status(404).json({ error: "Program not found" });
-    return;
-  }
-  const { category, difficulty } = req.query;
-  const exercises = program.exercises.filter(item =>
-    (category === undefined || item.category === category) &&
-    (difficulty === undefined || item.difficulty === difficulty)
-  );
-  res.json({ exercises });
+  const { exercises: _exercises, ...summary } = program;
+  res.json({ program: summary });
 });

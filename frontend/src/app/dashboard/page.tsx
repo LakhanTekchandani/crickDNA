@@ -50,8 +50,8 @@ export default function Dashboard() {
             </select>
           </label>
           <p>{player.role}</p>
-          <Link href="/coach" className="underline">
-            Try the coach preview{" "}
+          <Link href="/training#training-access" className="underline">
+            Continue to training{" "}
             <ArrowUpRight size={17} className="inline" aria-hidden />
           </Link>
         </aside>

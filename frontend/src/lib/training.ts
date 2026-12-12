@@ -16,3 +16,7 @@ export const programs = [
     outcomes: "First-step acceleration and quicker changes of direction.",
   },
 ] as const;
+
+export function getProgramPreview(slug: unknown) {
+  return programs.find(program => program.slug === slug);
+}

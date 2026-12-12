@@ -67,8 +67,8 @@ export function Programs() {
           Player dashboard{" "}
           <ArrowUpRight size={17} className="inline" aria-hidden />
         </Link>
-        <Link href="/coach">
-          Coach preview{" "}
+        <Link href="/assessment">
+          Program assessment{" "}
           <ArrowUpRight size={17} className="inline" aria-hidden />
         </Link>
       </div>
