@@ -132,7 +132,7 @@ const speed = [
   { name: "Diaphragmatic Recovery Breathing", category: "Cool-down", difficulty: "Easy" },
 ];
 
-const catalog = programs.map(program => {
+export const catalog = programs.map(program => {
   const entries = program.slug === "batsman-strength" ? strength : speed;
   const exercises = entries.map(({ name, category, difficulty }) => ({
     id: program.slug + "-" + name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-$/, ""),

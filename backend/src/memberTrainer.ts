@@ -3,6 +3,7 @@ import { requireUser } from "./auth.js";
 import { AuthWindow } from "./authWindow.js";
 import { Profile } from "./profile.js";
 import { programs } from "./programs.js";
+import { trainerSourceContext } from "./trainerExerciseSources.js";
 import { trainerInstructions } from "./trainerInstructions.js";
 import { User } from "./user.js";
 
@@ -158,7 +159,7 @@ memberTrainer.post("/", requireUser, async (req, res) => {
               profile: { role: profile?.role, level: profile?.level, battingOrder: profile?.battingOrder },
               answers, available_questions: missing,
               selected_program: programs.find(program => program.slug === req.body?.program)?.slug,
-              programs: programs.map(({ slug, goal }) => ({ slug, goal })),
+              programs: programs.map(({ slug, goal }) => ({ slug, goal, source: trainerSourceContext(slug) })),
             }),
           },
         ],
