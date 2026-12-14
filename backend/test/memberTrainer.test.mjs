@@ -8,6 +8,19 @@ import { AuthWindow } from "../dist/authWindow.js";
 import { catalog } from "../dist/programs.js";
 import { trainerExerciseReferences, trainerReference } from "../dist/trainerExerciseSources.js";
 
+import { masterExerciseCatalog } from "../dist/masterExerciseCatalog.js";
+
+test("PDF master import retains IDs and role tags without authorizing workouts", () => {
+  assert.equal(masterExerciseCatalog.length, 167);
+  assert.equal(new Set(masterExerciseCatalog.map(row => row.id)).size, 167);
+  assert.equal(masterExerciseCatalog.filter(row => row.name).length, 166);
+  assert.equal(masterExerciseCatalog.find(row => row.id === "CD-034").legacyExerciseIds.length, 73);
+  assert.deepEqual(masterExerciseCatalog.find(row => row.id === "CD-014").legacyExerciseIds, ["batsman-strength-split-squat"]);
+  assert.ok(masterExerciseCatalog.every(row => row.reviewStatus === "pending" && row.technique === null && !("sets" in row)));
+  const legacyIds = new Set(masterExerciseCatalog.flatMap(row => row.legacyExerciseIds));
+  assert.equal(legacyIds.size, 106);
+});
+
 test("book figure references point to existing exercise IDs and stay index-only", () => {
   assert.equal(trainerReference.evidence, "index-only");
   const all = new Set();
@@ -24,6 +37,7 @@ test("book figure references point to existing exercise IDs and stay index-only"
 test("member trainer access, provider validation, failure recovery and usage limit", async (t) => {
   const request = globalThis.fetch;
   let subscribed = false;
+  let complimentary = false;
   let role = "Batter";
   let hits = 1;
   let calls = 0;
@@ -39,8 +53,9 @@ test("member trainer access, provider validation, failure recovery and usage lim
   }));
   t.mock.method(User, "exists", async (filter) => {
     assert.equal(filter._id, "trainer-test");
-    assert.ok(filter.trainingAccessUntil.$gt instanceof Date);
-    return subscribed;
+    assert.equal(filter.$or[0].complimentaryTrainingAccess, true);
+    assert.ok(filter.$or[1].trainingAccessUntil.$gt instanceof Date);
+    return subscribed || complimentary;
   });
   t.mock.method(Profile, "findOne", () => ({
     select: () => ({ lean: async () => ({ role, level: "Club" }) }),
@@ -83,8 +98,11 @@ test("member trainer access, provider validation, failure recovery and usage lim
 
   assert.equal((await send({}, { auth: false })).status, 401);
   assert.equal((await send({})).status, 403);
-  subscribed = true;
+  complimentary = true;
   assert.equal((await send({})).body.key, "opening");
+  complimentary = false;
+  assert.equal((await send({})).status, 403);
+  subscribed = true;
   assert.equal((await send({ opening: base.opening })).body.key, "readiness");
   assert.equal((await send({ ...base, readiness: "pause" })).body.action, "pause");
   role = "Bowler";

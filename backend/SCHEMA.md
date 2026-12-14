@@ -4,14 +4,19 @@ The users collection owns the account. A unique normalized email identifies one 
 The password field stores a random salt and scrypt key. Registration and login replace
 the current session atomically. Store only its SHA-256 digest and expiry. A sparse
 unique index supports cookie lookup. Check expiry on every protected request.
-A TTL index here would delete the account itself.
+A TTL index here would delete the account itself. Training access is active when a
+paid-access expiry is in the future or an operator sets the private
+`complimentaryTrainingAccess` flag on that account. To transfer complimentary
+access, grant the flag to the replacement account and remove it from the old one.
 
 ## Profile and catalog
 
 - One player profile per user, with a unique userId, role and playing level.
 - PUT /api/profile replaces role, level and optional battingOrder for the signed-in account.
 - The read-only program catalog uses stable slugs and ordered exercises from both MVP exercise bases.
-  GET /api/programs/:slug/exercises supports category and difficulty filters.
+  Public program routes expose summaries. The v2.0 master import keeps its review
+  flags and adds links to the existing exercise IDs without replacing them.
+  Imported candidates stay pending until their technique and session policy are reviewed.
 
 ## Assessments and inquiries
 

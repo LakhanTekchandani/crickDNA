@@ -4,8 +4,9 @@ import { AuthWindow } from "./authWindow.js";
 import { Profile } from "./profile.js";
 import { programs } from "./programs.js";
 import { trainerSourceContext } from "./trainerExerciseSources.js";
+import { masterExerciseSummary } from "./masterExerciseCatalog.js";
 import { trainerInstructions } from "./trainerInstructions.js";
-import { User } from "./user.js";
+import { hasTrainingAccess } from "./trainingAccess.js";
 
 const questions = {
   role: "What is your main role in cricket?",
@@ -57,7 +58,7 @@ export const memberTrainer = Router();
 
 memberTrainer.post("/", requireUser, async (req, res) => {
   const userId = res.locals.user.id;
-  if (!await User.exists({ _id: userId, trainingAccessUntil: { $gt: new Date() } })) {
+  if (!await hasTrainingAccess(userId)) {
     res.status(403).json({ error: "An active training subscription is required." });
     return;
   }
@@ -159,7 +160,10 @@ memberTrainer.post("/", requireUser, async (req, res) => {
               profile: { role: profile?.role, level: profile?.level, battingOrder: profile?.battingOrder },
               answers, available_questions: missing,
               selected_program: programs.find(program => program.slug === req.body?.program)?.slug,
-              programs: programs.map(({ slug, goal }) => ({ slug, goal, source: trainerSourceContext(slug) })),
+              programs: programs.map(({ slug, goal }) => ({
+                slug, goal, source: trainerSourceContext(slug),
+                exerciseReview: masterExerciseSummary(slug),
+              })),
             }),
           },
         ],
