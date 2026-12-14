@@ -37,7 +37,7 @@ test("book figure references point to existing exercise IDs and stay index-only"
 test("member trainer access, provider validation, failure recovery and usage limit", async (t) => {
   const request = globalThis.fetch;
   let subscribed = false;
-  let complimentary = false;
+  const ownerId = "507f1f77bcf86cd799439011";
   let role = "Batter";
   let hits = 1;
   let calls = 0;
@@ -49,13 +49,12 @@ test("member trainer access, provider validation, failure recovery and usage lim
   }
 
   t.mock.method(User, "findOne", () => ({
-    select: async () => ({ id: "trainer-test", email: "qa@example.com" }),
+    select: async () => ({ id: ownerId, email: "qa@example.com" }),
   }));
   t.mock.method(User, "exists", async (filter) => {
-    assert.equal(filter._id, "trainer-test");
-    assert.equal(filter.$or[0].complimentaryTrainingAccess, true);
-    assert.ok(filter.$or[1].trainingAccessUntil.$gt instanceof Date);
-    return subscribed || complimentary;
+    assert.equal(filter._id, ownerId);
+    assert.ok(filter.trainingAccessUntil.$gt instanceof Date);
+    return subscribed;
   });
   t.mock.method(Profile, "findOne", () => ({
     select: () => ({ lean: async () => ({ role, level: "Club" }) }),
@@ -68,6 +67,8 @@ test("member trainer access, provider validation, failure recovery and usage lim
     return reply(options.signal);
   });
 
+  const originalComplimentaryId = process.env.CRICKDNA_COMPLIMENTARY_MEMBER_ID;
+  delete process.env.CRICKDNA_COMPLIMENTARY_MEMBER_ID;
   const originalKey = process.env.GROQ_API_KEY;
   const originalModel = process.env.GROQ_TRAINER_MODEL;
   process.env.GROQ_API_KEY = "test-placeholder";
@@ -79,6 +80,8 @@ test("member trainer access, provider validation, failure recovery and usage lim
   await new Promise(resolve => server.once("listening", resolve));
   t.after(() => {
     server.close();
+    if (originalComplimentaryId === undefined) delete process.env.CRICKDNA_COMPLIMENTARY_MEMBER_ID;
+    else process.env.CRICKDNA_COMPLIMENTARY_MEMBER_ID = originalComplimentaryId;
     if (originalKey === undefined) delete process.env.GROQ_API_KEY;
     else process.env.GROQ_API_KEY = originalKey;
     if (originalModel === undefined) delete process.env.GROQ_TRAINER_MODEL;
@@ -98,9 +101,9 @@ test("member trainer access, provider validation, failure recovery and usage lim
 
   assert.equal((await send({}, { auth: false })).status, 401);
   assert.equal((await send({})).status, 403);
-  complimentary = true;
+  process.env.CRICKDNA_COMPLIMENTARY_MEMBER_ID = ownerId;
   assert.equal((await send({})).body.key, "opening");
-  complimentary = false;
+  process.env.CRICKDNA_COMPLIMENTARY_MEMBER_ID = "507f1f77bcf86cd799439012";
   assert.equal((await send({})).status, 403);
   subscribed = true;
   assert.equal((await send({ opening: base.opening })).body.key, "readiness");

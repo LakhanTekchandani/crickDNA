@@ -5,9 +5,9 @@ The password field stores a random salt and scrypt key. Registration and login r
 the current session atomically. Store only its SHA-256 digest and expiry. A sparse
 unique index supports cookie lookup. Check expiry on every protected request.
 A TTL index here would delete the account itself. Training access is active when a
-paid-access expiry is in the future or an operator sets the private
-`complimentaryTrainingAccess` flag on that account. To transfer complimentary
-access, grant the flag to the replacement account and remove it from the old one.
+paid-access expiry is in the future or the authenticated account ID matches the backend
+`CRICKDNA_COMPLIMENTARY_MEMBER_ID` setting. To transfer access, replace that ID
+with the replacement account ID in the backend environment and redeploy.
 
 ## Profile and catalog
 

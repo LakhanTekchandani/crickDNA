@@ -3,12 +3,14 @@ import { requireUser } from "./auth.js";
 import { User } from "./user.js";
 
 export async function hasTrainingAccess(userId: string) {
+  const complimentaryId = process.env.CRICKDNA_COMPLIMENTARY_MEMBER_ID?.trim().toLowerCase();
+  if (complimentaryId && /^[a-f0-9]{24}$/.test(complimentaryId) && complimentaryId === userId) {
+    return true;
+  }
+
   return Boolean(await User.exists({
     _id: userId,
-    $or: [
-      { complimentaryTrainingAccess: true },
-      { trainingAccessUntil: { $gt: new Date() } },
-    ],
+    trainingAccessUntil: { $gt: new Date() },
   }));
 }
 

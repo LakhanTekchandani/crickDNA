@@ -5,8 +5,7 @@ const userSchema = new Schema({
   passwordHash: { type: String, required: true, select: false },
   sessionHash: { type: String, select: false },
   sessionExpiresAt: { type: Date, select: false },
-  trainingAccessUntil: { type: Date, select: false },
-  complimentaryTrainingAccess: { type: Boolean, select: false }
+  trainingAccessUntil: { type: Date, select: false }
 }, { timestamps: true });
 
 userSchema.index({ sessionHash: 1 }, { unique: true, sparse: true });
