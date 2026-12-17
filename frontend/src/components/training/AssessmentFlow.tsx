@@ -8,24 +8,47 @@ import { useSession } from "@/components/auth/Session";
 import styles from "./Training.module.css";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { evaluate, type Answers } from "@/lib/assessment";
+import { evaluate, readAssessmentHints } from "@/lib/assessment";
+import { accountRequest } from "@/lib/accountFlow";
 
 import { readAssessmentDraft, saveAssessmentDraft } from "@/lib/assessmentDraft";
 
 export function AssessmentFlow({ chat = false }: { chat?: boolean }) {
   const { user } = useSession();
-  const [answers, setAnswers] = useState<Answers | null>(null);
-  const [recent, setRecent] = useState<Answers[]>([]);
+  const [draft, setDraft] = useState<ReturnType<typeof readAssessmentDraft> | null>(null);
+  const [recent, setRecent] = useState<ReturnType<typeof readAssessmentDraft>[]>([]);
   const panel = useRef<HTMLDivElement>(null);
+  const requestInProgress = useRef(false);
+  const requestVersion = useRef(0);
   const [message, setMessage] = useState("");
+  const [aiConsent, setAiConsent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState("");
+  const answerText = useRef("");
   useEffect(() => {
     // Load the tab's draft after hydration so the server never handles guest answers.
-    const frame = requestAnimationFrame(() => setAnswers(readAssessmentDraft()));
-    return () => cancelAnimationFrame(frame);
+    const frame = requestAnimationFrame(() => setDraft(readAssessmentDraft()));
+    function clearPrivateState() {
+      requestVersion.current++;
+      requestInProgress.current = false;
+      answerText.current = "";
+      setDraft({ answers: [] });
+      setRecent([]);
+      setMessage("");
+      setFailure("");
+      setBusy(false);
+      setAiConsent(false);
+    }
+    window.addEventListener("crickdna-clear-private-state", clearPrivateState);
+    return () => {
+      requestVersion.current++;
+      cancelAnimationFrame(frame);
+      window.removeEventListener("crickdna-clear-private-state", clearPrivateState);
+    };
   }, []);
-  function save(next: Answers) {
-    saveAssessmentDraft(next);
-    setAnswers(next);
+  function save(next: NonNullable<typeof draft>) {
+    saveAssessmentDraft(next.answers, next.hints);
+    setDraft(next);
     requestAnimationFrame(() => {
       const heading = panel.current?.querySelector("h2");
       if (heading) {
@@ -40,9 +63,12 @@ export function AssessmentFlow({ chat = false }: { chat?: boolean }) {
       }
     });
     setMessage("");
+    setFailure("");
   }
-  if (!answers) return <p role="status">Loading your assessment…</p>;
-  const state = evaluate(answers);
+  if (!draft) return <p role="status">Loading your assessment…</p>;
+  const { answers, hints } = draft;
+  const state = evaluate(answers, hints);
+  const canUseAI = chat && Boolean(user && !user.verificationRequired);
   const { program, role, level, goal, limitation } = state;
   const stage = state.paused
     ? "Paused"
@@ -56,7 +82,7 @@ export function AssessmentFlow({ chat = false }: { chat?: boolean }) {
             ? "Readiness"
             : "Your game";
   const redo = (
-    <button type="button" className={styles.link} onClick={() => save([])}>
+    <button type="button" className={styles.link} onClick={() => save({ answers: [] })}>
       Redo assessment
     </button>
   );
@@ -75,18 +101,41 @@ export function AssessmentFlow({ chat = false }: { chat?: boolean }) {
       ))}
     </dl>
   );
-  function answer(value: string) {
-    if (state.choices.includes(value) && value === "Let me start again")
-      save([]);
-    else if (value.trim() && answers) save([...answers, value.trim()]);
+  async function answer(value: string, guided = false) {
+    const input = value.trim();
+    if (!input || requestInProgress.current || answers.length >= 8) return;
+    if (state.choices.includes(input) && input === "Let me start again") {
+      save({ answers: [] });
+    } else if (!answers.length && canUseAI && aiConsent && !guided) {
+      requestInProgress.current = true;
+      const version = ++requestVersion.current;
+      answerText.current = input;
+      setBusy(true);
+      setFailure("");
+      try {
+        const response = await accountRequest<{ hints: unknown }>("assessments/interpret", "POST", { opening: input, consent: true });
+        if (version !== requestVersion.current) return;
+        const interpreted = readAssessmentHints(response.hints);
+        if (!interpreted) throw Error("AI could not read your answer. Please try again.");
+        save({ answers: [input], hints: interpreted });
+      } catch (err) {
+        if (version === requestVersion.current) setFailure(err instanceof Error ? err.message : "AI is unavailable. Please try again.");
+      } finally {
+        if (version === requestVersion.current) {
+          requestInProgress.current = false;
+          setBusy(false);
+        }
+      }
+    } else save({ answers: [...answers, input], hints });
   }
-  function switchChat(next: Answers) {
-    if (!answers) return;
+  function switchChat(next: NonNullable<typeof draft>) {
+    if (!draft || requestInProgress.current) return;
     setRecent((previous) =>
-      [answers, ...previous]
-        .filter((item) => item.length && item !== next)
+      [draft, ...previous]
+        .filter((item) => item.answers.length && item !== next)
         .slice(0, 4),
     );
+    setAiConsent(false);
     save(next);
   }
   const content = (
@@ -190,7 +239,7 @@ export function AssessmentFlow({ chat = false }: { chat?: boolean }) {
                 <div className={ui.prompts}>
                   {["More batting power", "Quicker first step"].map(
                     (prompt) => (
-                      <button key={prompt} onClick={() => answer(prompt)}>
+                      <button key={prompt} type="button" disabled={busy} onClick={() => void answer(prompt)}>
                         {prompt}
                       </button>
                     ),
@@ -200,6 +249,13 @@ export function AssessmentFlow({ chat = false }: { chat?: boolean }) {
             ) : (
               <h2 id="assessment-question">{state.question}</h2>
             )}
+            {!answers.length && canUseAI && <label className="flex items-start gap-2 text-sm">
+              <input type="checkbox" checked={aiConsent} disabled={busy} onChange={event => {
+                setAiConsent(event.target.checked);
+                setFailure("");
+              }} />
+              <span>Let Groq AI interpret my opening answer. Leave out names, contact details and medical details. Later answers stay in this tab.</span>
+            </label>}
             {state.choices.length ? (
               <div className={styles.choices}>
                 {state.choices.map((choice) => (
@@ -217,17 +273,18 @@ export function AssessmentFlow({ chat = false }: { chat?: boolean }) {
                 <form
                   onSubmit={(event) => {
                     event.preventDefault();
-                    answer(message);
+                    void answer(message);
                   }}
                 >
                   <input
                     aria-label="Tell me about your game"
                     placeholder="Tell me about your game…"
                     maxLength={600}
+                    disabled={busy}
                     value={message}
-                    onChange={(e) => setMessage(e.target.value)}
+                    onChange={(e) => { setMessage(e.target.value); setFailure(""); }}
                   />
-                  <button aria-label="Send" disabled={!message.trim()}>
+                  <button aria-label="Send" disabled={busy || !message.trim()}>
                     <ArrowRight />
                   </button>
                 </form>
@@ -257,6 +314,17 @@ export function AssessmentFlow({ chat = false }: { chat?: boolean }) {
                 </div>
               </form>
             )}
+            {busy && <p role="status">Reading your opening answer…</p>}
+            {failure && <div className="space-y-3">
+              <p role="alert">{failure}</p>
+              <div className={styles.actions}>
+                <button type="button" className={styles.link} onClick={() => void answer(answerText.current)}>Retry AI</button>
+                <button type="button" className={styles.link} onClick={() => {
+                  setAiConsent(false);
+                  void answer(answerText.current, true);
+                }}>Continue with guided questions</button>
+              </div>
+            </div>}
           </>
         )}
         {answers.length > 0 && !state.paused && !state.confirmed && (
@@ -264,8 +332,11 @@ export function AssessmentFlow({ chat = false }: { chat?: boolean }) {
             type="button"
             className={styles.link}
             onClick={() => {
-              save(answers.slice(0, -1));
-              if (answers.length === 1) setMessage(answers[0]);
+              save({ answers: answers.slice(0, -1), hints: answers.length > 1 ? hints : undefined });
+              if (answers.length === 1) {
+                setMessage(answers[0]);
+                setAiConsent(false);
+              }
             }}
           >
             ← Previous question
@@ -315,28 +386,28 @@ export function AssessmentFlow({ chat = false }: { chat?: boolean }) {
     <main className={ui.workspace}>
       <nav aria-label="Assessment chats">
         <Link href="/">CrickDNA</Link>
-        <button onClick={() => switchChat([])}>
+        <button disabled={busy} onClick={() => switchChat({ answers: [] })}>
           <Plus />
           New chat
         </button>
         {recent.length > 0 && <strong>Recent</strong>}
         {recent.map((item, i) => (
-          <button key={i} onClick={() => switchChat(item)}>
+          <button key={i} disabled={busy} onClick={() => switchChat(item)}>
             <MessageSquare size={18} />
-            {item[0].slice(0, 45)}
+            {item.answers[0].slice(0, 45)}
           </button>
         ))}
         <Link href="/assessment">Step view</Link>
         <Link href="/">← Back to home</Link>
       </nav>
-      <div className={ui.conversation}>
+      <div className={ui.conversation} aria-busy={busy}>
         <h1>
-          Program assessment <span>Preview</span>
+          Program assessment <span>{hints ? "AI-assisted" : "Guided"}</span>
         </h1>
         <div className={styles.flow + " !block"}>{content}</div>
         <p className="text-center text-sm text-stone-600">
-          Preview uses preset rules. Keep personal details out of chat. Recent
-          chats clear on reload.
+          {hints ? "AI interpreted the opening answer. Guided rules run the follow-ups and program matching." :
+            "Guided questions run in this tab. Signed-in players can opt in to AI for their opening answer. Keep personal details out of chat."}
         </p>
       </div>
       <aside className={ui.profile}>

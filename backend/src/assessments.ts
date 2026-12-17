@@ -2,6 +2,7 @@ import { Router, type RequestHandler } from "express";
 import { model, Schema } from "mongoose";
 import { requireUser, requireVerified } from "./auth.js";
 import { evaluate } from "./evaluate.js";
+import { interpretOpening } from "./assessmentOpening.js";
 
 const schema = new Schema({
   userId: { type: Schema.Types.ObjectId, required: true, ref: "User" },
@@ -61,6 +62,7 @@ assessments.post("/preview", readAnswers, (_req, res) => {
 });
 
 assessments.use(requireUser, requireVerified);
+assessments.post("/interpret", interpretOpening);
 assessments.post("/", readAnswers, async (req, res) => {
   const state: ReturnType<typeof evaluate> = res.locals.state;
   if (req.body.consent !== true || state.confirmed !== "Yes, that’s right") {

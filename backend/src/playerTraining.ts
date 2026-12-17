@@ -68,7 +68,8 @@ playerTraining.delete("/account", async (req, res) => {
     await HealthScreening.deleteMany(filter, { session });
     await Assessment.deleteMany(filter, { session });
     await Profile.deleteMany(filter, { session });
-    await AuthWindow.deleteMany({ _id: { $in: [`delete:${window}:${userId}`, `trainer:${Math.floor(Date.now() / oneDay)}:${userId}`] } }, { session });
+    const day = Math.floor(Date.now() / oneDay);
+    await AuthWindow.deleteMany({ _id: { $in: [`delete:${window}:${userId}`, `trainer:${day}:${userId}`, `assessment:${day}:${userId}`] } }, { session });
     await User.deleteOne({ _id: userId }, { session });
   });
   clearSessionCookie(res);
