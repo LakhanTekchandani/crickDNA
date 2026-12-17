@@ -6,6 +6,7 @@ import Image from "next/image";
 import { profiles } from "@/lib/sampleProfiles";
 import { Counter } from "@/components/training/Counter";
 import { PlayerProfile } from "@/components/training/PlayerProfile";
+import { LatestAssessment } from "@/components/player/LatestAssessment";
 import { TrainingPage } from "@/components/training/TrainingPage";
 import styles from "@/components/training/Training.module.css";
 export default function Dashboard() {
@@ -22,6 +23,7 @@ export default function Dashboard() {
   return (
     <TrainingPage title="Player dashboard" section="Dashboard">
       <PlayerProfile />
+      <LatestAssessment />
       <p className="mb-6">Preview with sample players and match data.</p>
       <div className={styles.flow}>
         <aside>

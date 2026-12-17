@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useSession } from "@/components/auth/Session";
 import { useTrainingData } from "./useTrainingData";
+import { confirmedAssessment } from "@/lib/assessmentDraft";
 import styles from "./Training.module.css";
 
 const fields = [
@@ -69,7 +70,11 @@ function SignedInProfile() {
   const profile = useTrainingData<{ profile: Profile }>("/api/profile", true);
   if (profile.error) return <p role="alert">Could not load your profile. <button className={styles.link} onClick={profile.retry}>Retry</button></p>;
   if (profile.data === undefined) return <p role="status">Loading your profile…</p>;
-  return <ProfileForm profile={profile.data?.profile} />;
+  const assessment = profile.data === null ? confirmedAssessment() : null;
+  return <>
+    {assessment && <p className="mb-4">Review the role and level imported from your assessment before saving.</p>}
+    <ProfileForm profile={profile.data?.profile ?? (assessment ? { role: assessment.role, level: assessment.level } : undefined)} />
+  </>;
 }
 
 export function PlayerProfile() {

@@ -33,7 +33,7 @@ export function AuthForm({ signup = false }: { signup?: boolean }) {
       const from = query.get("from");
       const program = getProgramPreview(query.get("program"));
       const training = program ? `/training?program=${program.slug}#training-access` : "/training#training-access";
-      router.replace(from === "assessment" ? "/assessment" : from === "training" ? training : "/dashboard");
+      router.replace(from === "assessment-result" ? "/assessment/result" : from === "assessment" ? "/assessment" : from === "training" ? training : "/dashboard");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Please try again.");
     } finally {
@@ -127,7 +127,7 @@ export function AuthForm({ signup = false }: { signup?: boolean }) {
                   onClick={(event) => {
                     const query = new URLSearchParams(window.location.search);
                     const from = query.get("from");
-                    if (from === "assessment" || from === "training") {
+                    if (from === "assessment" || from === "assessment-result" || from === "training") {
                       event.preventDefault();
                       const program = getProgramPreview(query.get("program"));
                       router.push(`${alternate}?from=${from}${from === "training" && program ? "&program=" + program.slug : ""}`);

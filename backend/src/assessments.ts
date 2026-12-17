@@ -1,7 +1,9 @@
 import { Router, type RequestHandler } from "express";
 import { model, Schema } from "mongoose";
 import { requireUser } from "./auth.js";
-import { evaluate } from "./evaluate.js";
+import { evaluate, goals, levels, pain, roles } from "./evaluate.js";
+import { interpretOpening } from "./assessmentOpening.js";
+import { programs } from "./programs.js";
 
 const schema = new Schema({
   userId: { type: Schema.Types.ObjectId, required: true, ref: "User" },
@@ -35,8 +37,8 @@ const readAnswers: RequestHandler = (req, res, next) => {
   next();
 };
 
-function result(state: ReturnType<typeof evaluate>) {
-  const { role, level, goal, limitation, program } = state;
+function result({ role, level, goal, limitation }: Pick<ReturnType<typeof evaluate>, "role" | "level" | "goal" | "limitation">) {
+  const program = role === "Batter" ? programs.find(item => item.goal === goal) : undefined;
   return {
     role, level, goal, limitation,
     ruleVersion: "preset-v1",
@@ -45,6 +47,19 @@ function result(state: ReturnType<typeof evaluate>) {
     reason: program ? program.focus : "No current program matches this role and priority."
   };
 }
+
+const readConfirmedResult: RequestHandler = (req, res, next) => {
+  if (req.body?.summary === undefined) return readAnswers(req, res, next);
+  const summary = req.body.summary;
+  const fields = { role: roles, level: levels, goal: goals, limitation: pain.slice(0, 2) };
+  if (!summary || typeof summary !== "object" || Object.keys(summary).length !== 4 ||
+    Object.entries(fields).some(([key, values]) => !values.includes(summary[key])) || req.body.confirmed !== true) {
+    res.status(400).json({ error: "Confirm a valid assessment result before saving it." });
+    return;
+  }
+  res.locals.state = { ...summary, confirmed: "Yes, that’s right" };
+  next();
+};
 
 export const assessments = Router();
 assessments.post("/preview", readAnswers, (_req, res) => {
@@ -61,7 +76,8 @@ assessments.post("/preview", readAnswers, (_req, res) => {
 });
 
 assessments.use(requireUser);
-assessments.post("/", readAnswers, async (req, res) => {
+assessments.post("/interpret", interpretOpening);
+assessments.post("/", readConfirmedResult, async (req, res) => {
   const state: ReturnType<typeof evaluate> = res.locals.state;
   if (req.body.consent !== true || state.confirmed !== "Yes, that’s right") {
     res.status(400).json({ error: "Confirm your assessment and consent to saving it first." });
@@ -73,11 +89,17 @@ assessments.post("/", readAnswers, async (req, res) => {
     return;
   }
   const data = result(state);
-  const saved = await Assessment.findOneAndUpdate(
-    { userId: res.locals.user.id, requestId },
-    { $setOnInsert: { ...data, createdAt: new Date(), updatedAt: new Date() } },
-    { upsert: true, returnDocument: "after", timestamps: false, runValidators: true }
-  );
+  const owner = { userId: res.locals.user.id, requestId };
+  let saved;
+  try {
+    saved = await Assessment.findOneAndUpdate(owner,
+      { $setOnInsert: { ...data, createdAt: new Date(), updatedAt: new Date() } },
+      { upsert: true, returnDocument: "after", timestamps: false, runValidators: true });
+  } catch (error) {
+    if (!error || typeof error !== "object" || !("code" in error) || error.code !== 11000) throw error;
+    saved = await Assessment.findOne(owner);
+    if (!saved) throw error;
+  }
   if (Object.entries(data).some(([key, value]) => saved.get(key) !== value)) {
     res.status(409).json({ error: "This key was used for a different result." });
     return;
@@ -86,7 +108,7 @@ assessments.post("/", readAnswers, async (req, res) => {
 });
 
 assessments.get("/latest", async (_req, res) => {
-  const assessment = await Assessment.findOne({ userId: res.locals.user.id }).sort({ createdAt: -1 });
+  const assessment = await Assessment.findOne({ userId: res.locals.user.id }).sort({ createdAt: -1, _id: -1 });
   if (!assessment) {
     res.status(404).json({ error: "No saved assessment" });
     return;

@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { clearAssessmentDraft } from "@/lib/assessmentDraft";
 
 type User = { id: string; email: string };
 type Action = "login" | "register" | "logout";
@@ -72,6 +73,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     try {
       const account = await request(action, credentials);
       setUser(account);
+      if (action === "logout") {
+        clearAssessmentDraft();
+        window.dispatchEvent(new Event("crickdna-clear-private-state"));
+      }
     } finally {
       pending.current = false;
       setLoading(false);
