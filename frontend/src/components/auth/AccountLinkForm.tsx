@@ -68,7 +68,8 @@ export function AccountLinkForm({ kind }: { kind: "verify-email" | "forgot-passw
       {!loaded ? <p role="status">Loading…</p> : reset && !token ? <Link href="/forgot-password">Request a new reset link</Link> :
         <form onSubmit={submit} className="grid gap-4">
           {reset ? <>
-            <label className="grid gap-2">New password<input type="password" name="password" autoComplete="new-password" minLength={15} maxLength={256} required className="rounded border p-2" /></label>
+            <label className="grid gap-2">New password<input type="password" name="password" autoComplete="new-password" minLength={8} maxLength={256} required aria-describedby="reset-password-hint" className="rounded border p-2" /></label>
+            <p id="reset-password-hint">Use 8–256 characters.</p>
             <label className="grid gap-2">Confirm password<input type="password" name="confirmPassword" autoComplete="new-password" required maxLength={256} className="rounded border p-2" /></label>
           </> : (!verify || !token) && <label className="grid gap-2">Email address<input name="email" type="email" autoComplete="email" defaultValue={user?.email} required className="rounded border p-2" /></label>}
           <button className={styles.primary + " justify-self-start"} disabled={busy}>{busy ? "Please wait…" : reset ? "Save new password" : verify && token ? "Verify email" : "Send a link"}</button>

@@ -113,7 +113,7 @@ export function AuthForm({ signup = false }: { signup?: boolean }) {
                     name="password"
                     type={visible ? "text" : "password"}
                     required
-                    minLength={signup ? 15 : 1}
+                    minLength={signup ? 8 : 1}
                     maxLength={256}
                     autoComplete={signup ? "new-password" : "current-password"}
                     aria-describedby={signup ? "hint" : undefined}
@@ -130,7 +130,7 @@ export function AuthForm({ signup = false }: { signup?: boolean }) {
                 </div>
                 {signup && (
                   <p id="hint" className="mt-2 text-[0.8125rem] text-stone-200">
-                    Use 15–256 characters.
+                    Use 8–256 characters.
                   </p>
                 )}
               </div>

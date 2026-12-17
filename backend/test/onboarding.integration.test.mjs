@@ -55,12 +55,13 @@ test("registration, profile and Training API with disposable MongoDB", { skip: !
   }
 
   const registration = {
-    fullName: "Test Player", email: "Fixture@Example.test", password: "a private fixture phrase",
+    fullName: "Test Player", email: "Fixture@Example.test", password: "P8!jG4kx",
     termsAccepted: true, privacyAcknowledged: true,
   };
   const register = fields => request("POST", "auth/register", { ...registration, ...fields });
   assert.equal((await register({ email: "invalid" })).status, 400);
   assert.equal((await register({ termsAccepted: false })).status, 400);
+  assert.match((await register({ password: "short7!" })).body.error, /8 to 256 characters/);
   assert.equal((await register({ password: "known breached fixture password" })).status, 400);
   const [first, duplicate] = await Promise.all([register(), register()]);
   assert.equal(first.status, 202);
@@ -82,8 +83,9 @@ test("registration, profile and Training API with disposable MongoDB", { skip: !
   const cookie = verified.cookie;
   assert.equal((await request("GET", "auth/me", undefined, cookie)).body.user.verified, true);
   assert.equal((await request("POST", "auth/forgot-password", { email: registration.email })).status, 202);
-  const newPassword = "a separate fixture phrase";
-  const reset = () => request("POST", "auth/reset-password", { token: mail.at(-1), password: newPassword });
+  const newPassword = "B3&zR7hs";
+  const reset = (password = newPassword) => request("POST", "auth/reset-password", { token: mail.at(-1), password });
+  assert.match((await reset("short7!")).body.error, /8 to 256 characters/);
   assert.equal((await reset()).status, 204);
   assert.equal((await reset()).status, 400);
   assert.equal((await request("GET", "auth/me", undefined, cookie)).status, 401);

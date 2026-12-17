@@ -30,8 +30,8 @@ export async function sendAccountLink(email: string, kind: "verification" | "res
 }
 
 export async function passwordProblem(password: string) {
-  if (password.length > 256 || [...password].length < 15 || !password.trim()) {
-    return "Use a password of 15 to 256 characters.";
+  if (password.length > 256 || [...password].length < 8 || !password.trim()) {
+    return "Use a password of 8 to 256 characters.";
   }
   const sha = createHash("sha1").update(password).digest("hex").toUpperCase();
   const result = await fetch(`https://api.pwnedpasswords.com/range/${sha.slice(0, 5)}`, {
