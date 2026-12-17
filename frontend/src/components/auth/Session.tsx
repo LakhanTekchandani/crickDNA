@@ -2,12 +2,14 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 
-type User = { id: string; email: string };
-type Action = "login" | "register" | "logout";
+import { clearAssessmentDraft } from "@/lib/assessmentDraft";
+
+type User = { id: string; email: string; verified?: boolean; verificationRequired?: boolean; fullName?: string };
+type Action = "login" | "verify-email" | "logout";
 type Session = {
   user: User | null;
   loading: boolean;
-  authenticate: (action: Action, credentials?: { email: string; password: string }) => Promise<void>;
+  authenticate: (action: Action, credentials?: { email: string; password: string } | { token: string }) => Promise<User | null>;
 };
 const Context = createContext<Session | null>(null);
 
@@ -72,6 +74,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     try {
       const account = await request(action, credentials);
       setUser(account);
+      if (action === "logout") {
+        try {
+          clearAssessmentDraft();
+          sessionStorage.removeItem("crickdna-account-destination");
+        } catch {}
+        window.dispatchEvent(new Event("crickdna-clear-private-state"));
+      }
+      return account;
     } finally {
       pending.current = false;
       setLoading(false);

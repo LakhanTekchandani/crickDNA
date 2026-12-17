@@ -10,25 +10,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { evaluate, type Answers } from "@/lib/assessment";
 
-const key = "crickdna-assessment-preview-v1";
-let memory: Answers = [];
-
-function readDraft() {
-  try {
-    const raw = sessionStorage.getItem(key);
-    if (!raw) return memory;
-    const data: unknown = JSON.parse(raw);
-    if (
-      Array.isArray(data) &&
-      data.length <= 8 &&
-      data.every((a) => typeof a === "string" && a.length <= 600)
-    )
-      return data as Answers;
-  } catch {
-    /* The current page still works with browser storage disabled. */
-  }
-  return memory;
-}
+import { readAssessmentDraft, saveAssessmentDraft } from "@/lib/assessmentDraft";
 
 export function AssessmentFlow({ chat = false }: { chat?: boolean }) {
   const { user } = useSession();
@@ -38,17 +20,11 @@ export function AssessmentFlow({ chat = false }: { chat?: boolean }) {
   const [message, setMessage] = useState("");
   useEffect(() => {
     // Load the tab's draft after hydration so the server never handles guest answers.
-    const frame = requestAnimationFrame(() => setAnswers(readDraft()));
+    const frame = requestAnimationFrame(() => setAnswers(readAssessmentDraft()));
     return () => cancelAnimationFrame(frame);
   }, []);
   function save(next: Answers) {
-    memory = next;
-    try {
-      if (next.length) sessionStorage.setItem(key, JSON.stringify(next));
-      else sessionStorage.removeItem(key);
-    } catch {
-      /* Use the in-memory copy for client navigation. */
-    }
+    saveAssessmentDraft(next);
     setAnswers(next);
     requestAnimationFrame(() => {
       const heading = panel.current?.querySelector("h2");

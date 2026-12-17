@@ -5,6 +5,7 @@ import { profile } from "./profile.js";
 import { programRoutes } from "./programs.js";
 import { memberTrainer } from "./memberTrainer.js";
 import { trainingAccess } from "./trainingAccess.js";
+import { playerTraining } from "./playerTraining.js";
 import { authRouter } from "./auth.js";
 import express, { type ErrorRequestHandler } from "express";
 import cors from "cors";
@@ -29,7 +30,7 @@ export function createApp(origin: string) {
     message: { error: "Too many requests" }
   }));
   app.use(express.json({ limit: "100kb" }));
-  app.use(["/api/auth", "/api/profile", "/api/training-access", "/api/trainer", "/api/assessments", "/api/contact"], (req, res, next) => {
+  app.use(["/api/auth", "/api/profile", "/api/player-training", "/api/training-access", "/api/trainer", "/api/assessments", "/api/contact"], (req, res, next) => {
     res.set("Cache-Control", "no-store");
     if (req.headers.origin && req.headers.origin !== origin) {
       res.status(403).json({ error: "Origin not allowed" });
@@ -40,7 +41,7 @@ export function createApp(origin: string) {
   app.get("/", (_req, res) => {
     res.json({ service: "CrickDNA API", health: "/api/health" });
   });
-  app.use(["/api/health", "/api/auth", "/api/profile", "/api/training-access", "/api/trainer", "/api/contact", "/api/assessments"], async (_req, res, next) => {
+  app.use(["/api/health", "/api/auth", "/api/profile", "/api/player-training", "/api/training-access", "/api/trainer", "/api/contact", "/api/assessments"], async (_req, res, next) => {
     try {
       await connectDatabase();
       next();
@@ -49,8 +50,9 @@ export function createApp(origin: string) {
       res.status(503).json({ status: "unavailable", database: "disconnected" });
     }
   });
-  app.use("/api/auth", authRouter());
+  app.use("/api/auth", authRouter(origin));
   app.use("/api/profile", profile);
+  app.use("/api/player-training", playerTraining);
   app.use("/api/training-access", trainingAccess);
   app.use("/api/trainer", memberTrainer);
   app.use("/api/programs", programRoutes);
