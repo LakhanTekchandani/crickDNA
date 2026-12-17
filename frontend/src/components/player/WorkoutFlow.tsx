@@ -57,6 +57,7 @@ export function WorkoutFlow({ program }: { program: { slug: string; name: string
   }
   return <section className="mt-5 grid gap-4 border-t border-stone-300 pt-5">
     <h3>{program.name} workout</h3>
+    {options && !workout?.completedAt && !workout?.stoppedAt && <p>If you experience chest pain, fainting or severe breathing difficulty during activity, stop and seek urgent medical help.</p>}
     {!user?.verified ? <Link className={styles.link} href="/verify-email">Verify your email to enroll</Link> : !options ? (
       <button disabled={busy} className={styles.primary + " justify-self-start"} onClick={() => run(async () => {
         await accountRequest("player-training/enrollments", "POST", { programSlug: program.slug });

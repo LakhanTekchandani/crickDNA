@@ -7,7 +7,7 @@ import { useSession } from "../auth/Session";
 import { TrainingPage } from "../training/TrainingPage";
 import styles from "../training/Training.module.css";
 import { DeleteAccount } from "./DeleteAccount";
-import { accountRequest, takeDestination } from "@/lib/accountFlow";
+import { accountRequest, rememberAssessmentProgram, takeDestination } from "@/lib/accountFlow";
 import { assessmentPrefill, clearAssessmentDraft } from "@/lib/assessmentDraft";
 
 type Answers = Record<string, string | number | boolean | string[]>;
@@ -90,7 +90,6 @@ function Editor({ editing }: { editing: boolean }) {
   const [confirmed, setConfirmed] = useState(false);
   const [draftStatus, setDraftStatus] = useState("");
   const [completed, setCompleted] = useState(false);
-  const [useAssessment, setUseAssessment] = useState(false);
   const operation = useRef<Promise<unknown>>(Promise.resolve());
   const userChanged = useRef(false);
   const pending = useRef(false);
@@ -167,11 +166,9 @@ function Editor({ editing }: { editing: boolean }) {
       } else {
         await accountRequest("profile/complete", "POST", { answers, confirmed, confirmMeasurements, revision: revision.current });
         userChanged.current = false;
-        const recommended = useAssessment ? imported?.recommendedProgram : undefined;
         clearAssessmentDraft();
         const destination = takeDestination();
-        const next = editing ? "/dashboard" : recommended && ["/assessment", "/dashboard"].includes(destination) ? `/training/${recommended}` : destination;
-        router.replace(next === "/assessment" ? "/dashboard" : next);
+        router.replace(editing || destination === "/assessment" ? "/dashboard" : destination);
       }
     } catch (reason) {
       const problem = reason as Problem;
@@ -217,7 +214,7 @@ function Editor({ editing }: { editing: boolean }) {
       <button disabled={busy} type="button" className={styles.link} onClick={() => {
         userChanged.current = true;
         setAnswers(current => ({ ...imported.values, ...current }));
-        setUseAssessment(true);
+        rememberAssessmentProgram(imported.recommendedProgram);
         setDraftStatus("Check the imported values in your profile before saving.");
       }}>Use these answers</button>
     </aside>}

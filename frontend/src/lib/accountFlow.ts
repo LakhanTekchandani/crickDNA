@@ -16,6 +16,17 @@ export function rememberDestination() {
   return next;
 }
 
+export function rememberAssessmentProgram(slug: unknown) {
+  const program = getProgramPreview(slug);
+  if (!program) return;
+  try {
+    const current = sessionStorage.getItem(destinationKey);
+    if (!current || current === "/assessment" || current === "/dashboard") {
+      sessionStorage.setItem(destinationKey, `/training/${program.slug}`);
+    }
+  } catch {}
+}
+
 export function takeDestination() {
   try {
     const next = sessionStorage.getItem(destinationKey);
