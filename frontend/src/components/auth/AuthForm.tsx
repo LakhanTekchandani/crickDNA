@@ -147,7 +147,7 @@ export function AuthForm({ signup = false }: { signup?: boolean }) {
                   ) : <p role="status">{policy || policyError ? "Registration is temporarily unavailable." : "Loading registration notices…"}</p>}
                 </>
               ) : <Link className="underline" href="/forgot-password">Forgot password?</Link>}
-              {message && <p role="status">{message} <Link className="underline" href="/verify-email">Resend verification</Link></p>}
+              {message && <p role="status">{message} If you took an assessment, return to this tab after verifying to keep your result. <Link className="underline" href="/verify-email">Resend verification</Link></p>}
               {error && (
                 <p role="alert" className="text-red-200">
                   {error}
@@ -168,7 +168,7 @@ export function AuthForm({ signup = false }: { signup?: boolean }) {
                   onClick={(event) => {
                     const query = new URLSearchParams(window.location.search);
                     const from = query.get("from");
-                    if (from === "assessment" || from === "training") {
+                    if (from === "assessment" || from === "assessment-result" || from === "training") {
                       event.preventDefault();
                       const program = getProgramPreview(query.get("program"));
                       router.push(`${alternate}?from=${from}${from === "training" && program ? "&program=" + program.slug : ""}`);

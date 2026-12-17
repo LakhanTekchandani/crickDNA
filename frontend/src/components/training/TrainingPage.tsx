@@ -11,7 +11,7 @@ export function TrainingPage({
 }: {
   title: string;
   children: ReactNode;
-  section?: "About" | "Contact" | "Dashboard";
+  section?: "About" | "Assessment" | "Contact" | "Dashboard";
 }) {
   return (
     <>
@@ -21,7 +21,7 @@ export function TrainingPage({
           <nav aria-label="Breadcrumb" className={styles.crumb}>
             <Link href="/">Home</Link>
             <span aria-hidden="true">/</span>
-            {section || title === "Training programs" ? (
+            {section === "Assessment" ? <Link href="/assessment">Assessment</Link> : section || title === "Training programs" ? (
               <span aria-current="page">{section ?? "Training"}</span>
             ) : (
               <Link href="/training">Training</Link>

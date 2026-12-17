@@ -4,7 +4,7 @@ export const opening = "Tell me about your cricket. What are you working on righ
 export const roles = ["Batter", "Bowler", "Wicketkeeper", "All-rounder"];
 export const levels = ["Beginner", "Club", "District", "State or higher"];
 export const goals = [...programs.map(p => p.goal), "Another priority"];
-const pain = ["No current pain or injury", "Past injury, fully recovered", "Current pain, injury or unsure"];
+export const pain = ["No current pain or injury", "Past injury, fully recovered", "Current pain, injury or unsure"];
 export type Answers = string[];
 
 function inferRole(text: string) {

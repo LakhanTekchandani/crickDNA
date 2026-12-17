@@ -203,10 +203,11 @@ export function AssessmentFlow({ chat = false }: { chat?: boolean }) {
                   Start training
                 </Link>
               ) : (
-                <Link className={styles.primary} href="/signup?from=assessment">
+                <Link className={styles.primary} href="/signup?from=assessment-result">
                   Create free account
                 </Link>
               )}
+              <Link className={styles.link} href="/assessment/result">Review assessment result</Link>
               {redo}
             </div>
           </>
@@ -222,6 +223,7 @@ export function AssessmentFlow({ chat = false }: { chat?: boolean }) {
               <Link href="/training" className={styles.link}>
                 Explore available programs
               </Link>
+              <Link className={styles.link} href="/assessment/result">Review assessment result</Link>
               {redo}
             </div>
           </>

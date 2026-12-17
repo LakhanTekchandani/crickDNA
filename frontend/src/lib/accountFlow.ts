@@ -7,7 +7,7 @@ export function accountDestination() {
   const program = getProgramPreview(query.get("program"));
   if (program) return `/training/${program.slug}`;
   const from = query.get("from");
-  return from === "assessment" ? "/assessment" : from === "training" ? "/training#training-access" : "/dashboard";
+  return from === "assessment-result" ? "/assessment/result" : from === "assessment" ? "/assessment" : from === "training" ? "/training#training-access" : "/dashboard";
 }
 
 export function rememberDestination() {
@@ -31,16 +31,18 @@ export function takeDestination() {
   try {
     const next = sessionStorage.getItem(destinationKey);
     sessionStorage.removeItem(destinationKey);
-    if (next === "/assessment" || next === "/training#training-access" ||
+    if (next === "/assessment" || next === "/assessment/result" || next === "/training#training-access" ||
         (next?.startsWith("/training/") && getProgramPreview(next.slice("/training/".length)))) return next;
   } catch {}
   return "/dashboard";
 }
 
-export async function accountRequest<T>(path: string, method = "GET", data?: object): Promise<T> {
+export async function accountRequest<T>(path: string, method = "GET", data?: object, headers?: HeadersInit): Promise<T> {
+  const requestHeaders = new Headers(headers);
+  if (data) requestHeaders.set("Content-Type", "application/json");
   const response = await fetch("/api/" + path, {
-    method, cache: "no-store", signal: AbortSignal.timeout(15000),
-    ...(data ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) } : {}),
+    method, headers: requestHeaders, cache: "no-store", signal: AbortSignal.timeout(15000),
+    ...(data ? { body: JSON.stringify(data) } : {}),
   });
   const body = response.status === 204 ? {} : await response.json().catch(() => ({}));
   if (!response.ok) throw Object.assign(new Error(body.error || "Please try again."), { fields: body.errors, status: response.status });

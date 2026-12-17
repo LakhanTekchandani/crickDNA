@@ -97,6 +97,34 @@ test("registration, profile and Training API with disposable MongoDB", { skip: !
   const owner = session.body.user.id;
   process.env.CRICKDNA_COMPLIMENTARY_MEMBER_ID = owner;
   const asPlayer = (method, path, body) => request(method, path, body, session.cookie);
+  const summary = { role: "Batter", level: "Club", goal: "Batting power", limitation: "No current pain or injury" };
+  const saveAssessment = async (values = {}, key = "fixture-assessment-001", sendCookie = session.cookie) => {
+    const response = await originalFetch(`http://127.0.0.1:${server.address().port}/api/assessments`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Cookie: sendCookie, "Idempotency-Key": key },
+      body: JSON.stringify({ summary, consent: true, confirmed: true, ...values }),
+    });
+    return { status: response.status, body: await response.json() };
+  };
+  assert.equal((await saveAssessment({ consent: false })).status, 400);
+  assert.equal((await saveAssessment({ summary: { ...summary, limitation: "Current pain, injury or unsure" } })).status, 400);
+  const savedAssessments = await Promise.all([saveAssessment(), saveAssessment()]);
+  assert.equal(savedAssessments[0].status, 200);
+  assert.equal(savedAssessments[0].body.assessment._id, savedAssessments[1].body.assessment._id);
+  assert.equal(savedAssessments[0].body.assessment.programSlug, "batsman-strength");
+  assert.equal((await saveAssessment({ summary: { ...summary, role: "Bowler" } })).status, 409);
+  const unmatched = await saveAssessment({ summary: { ...summary, role: "Bowler" } }, "fixture-assessment-002");
+  assert.equal(unmatched.body.assessment.status, "unmatched");
+  assert.equal(unmatched.body.assessment.programSlug, undefined);
+  assert.equal((await asPlayer("GET", "assessments/latest")).body.assessment._id, unmatched.body.assessment._id);
+  assert.equal((await request("GET", "assessments/latest")).status, 401);
+  const secondEmail = "second@example.test";
+  assert.equal((await register({ email: secondEmail })).status, 202);
+  const secondPlayer = await verify(mail.at(-1));
+  assert.equal(secondPlayer.status, 200);
+  assert.equal((await request("GET", "assessments/latest", undefined, secondPlayer.cookie)).status, 404);
+  assert.equal((await request("POST", "auth/logout", {}, secondPlayer.cookie)).status, 204);
+  assert.equal((await request("GET", "assessments/latest", undefined, secondPlayer.cookie)).status, 401);
   const profile = {
     age: 20, cricketRole: "Batsman", battingHand: "Right", battingPosition: "Middle order (4–7)",
     playingLevel: "Club", playingExperienceYears: 3, seasonStatus: "In-season",

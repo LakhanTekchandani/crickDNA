@@ -8,7 +8,7 @@ import { TrainingPage } from "../training/TrainingPage";
 import styles from "../training/Training.module.css";
 import { DeleteAccount } from "./DeleteAccount";
 import { accountRequest, rememberAssessmentProgram, takeDestination } from "@/lib/accountFlow";
-import { assessmentPrefill, clearAssessmentDraft } from "@/lib/assessmentDraft";
+import { assessmentPrefill, finishAssessmentHandoff } from "@/lib/assessmentDraft";
 
 type Answers = Record<string, string | number | boolean | string[]>;
 type Field = {
@@ -166,8 +166,8 @@ function Editor({ editing }: { editing: boolean }) {
       } else {
         await accountRequest("profile/complete", "POST", { answers, confirmed, confirmMeasurements, revision: revision.current });
         userChanged.current = false;
-        clearAssessmentDraft();
         const destination = takeDestination();
+        finishAssessmentHandoff(!editing && destination === "/assessment/result");
         router.replace(editing || destination === "/assessment" ? "/dashboard" : destination);
       }
     } catch (reason) {
