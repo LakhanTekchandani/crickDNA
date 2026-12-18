@@ -83,6 +83,22 @@ playerTraining.get("/workouts", async (_req, res) => {
   res.json({ workouts });
 });
 
+async function currentWorkoutAccess(userId: string, readinessId: unknown) {
+  const [allowed, check] = await Promise.all([
+    hasTrainingAccess(userId), ReadinessCheck.exists({ _id: readinessId, userId, expiresAt: { $gt: new Date() } }),
+  ]);
+  return Boolean(allowed && check);
+}
+
+playerTraining.get("/workouts/active", async (req, res) => {
+  const userId = res.locals.user.id;
+  const program = programs.find(item => item.slug === req.query.program);
+  if (!program) return res.status(400).json({ error: "Choose an active program." });
+  const workout = await WorkoutSession.findOne({ userId, programSlug: program.slug, active: true }).lean();
+  const canContinue = Boolean(res.locals.user.verified && workout && !workout.stopRequestedAt && await currentWorkoutAccess(userId, workout.readinessId));
+  res.json({ workout, canContinue });
+});
+
 playerTraining.post("/enrollments", async (req, res) => {
   const userId = res.locals.user.id;
   if (!res.locals.user.verified) return res.status(403).json({ error: "Verify your email to enroll." });
@@ -126,6 +142,12 @@ playerTraining.post("/workouts", async (req, res) => {
   const { readinessId, programSlug } = req.body ?? {};
   if (typeof readinessId !== "string" || !/^[a-f0-9]{24}$/i.test(readinessId) ||
       !programs.some(item => item.slug === programSlug)) return res.status(400).json({ error: "Select an active program and valid readiness check." });
+  const activeFilter = { userId, programSlug, active: true };
+  const activeWorkout = await WorkoutSession.findOne(activeFilter).lean();
+  if (activeWorkout) {
+    const canContinue = !activeWorkout.stopRequestedAt && await currentWorkoutAccess(userId, activeWorkout.readinessId);
+    return res.json({ workout: activeWorkout, canContinue });
+  }
   const [screening, check, profile, enrollment, history] = await Promise.all([
     HealthScreening.findOne({ userId }).lean(),
     ReadinessCheck.findOne({ _id: readinessId, userId, expiresAt: { $gt: new Date() } }).lean(),
@@ -143,7 +165,7 @@ playerTraining.post("/workouts", async (req, res) => {
   const existing = await WorkoutSession.findOne({ userId, readinessId }).lean();
   if (existing) {
     if (existing.programSlug !== programSlug) return res.status(409).json({ error: "Start a new readiness check for this program." });
-    return res.json({ workout: existing });
+    return res.json({ workout: existing, canContinue: !existing.completedAt && !existing.stoppedAt && !existing.stopRequestedAt });
   }
   const policy = reviewedWorkoutPolicies.find(item => item.programSlug === programSlug);
   if (!policy) return res.status(409).json({ error: "Workout delivery is pending review for this program." });
@@ -191,13 +213,49 @@ playerTraining.post("/workouts", async (req, res) => {
       return res.status(409).json({ error: "Recheck your readiness and Training access before starting a workout." });
     }
     const workout = await WorkoutSession.findOneAndUpdate({ userId, readinessId }, {
-      $setOnInsert: { userId, readinessId, programSlug, plan: { steps, reviewVersion: policy.reviewVersion } },
+      $setOnInsert: { userId, readinessId, programSlug, active: true, plan: { steps, reviewVersion: policy.reviewVersion } },
     }, { upsert: true, returnDocument: "after" });
     if (workout.programSlug !== programSlug) return res.status(409).json({ error: "Start a new readiness check for this program." });
-    res.json({ workout });
-  } catch {
+    res.json({ workout, canContinue: !workout.completedAt && !workout.stoppedAt && !workout.stopRequestedAt });
+  } catch (error) {
+    if (error && typeof error === "object" && "code" in error && error.code === 11000) {
+      const workout = await WorkoutSession.findOne(activeFilter).lean();
+      if (workout) return res.json({ workout, canContinue: !workout.stopRequestedAt && await currentWorkoutAccess(userId, workout.readinessId) });
+    }
     res.status(503).json({ error: "Workout personalization is unavailable. Please retry." });
   }
+});
+
+playerTraining.patch("/workouts/:id/progress", async (req, res) => {
+  const { id } = req.params;
+  const { completedSteps, stop } = req.body ?? {};
+  if (!/^[a-f0-9]{24}$/i.test(id) || (stop !== true && (!Number.isInteger(completedSteps) || completedSteps < 0))) {
+    return res.status(400).json({ error: "Enter valid workout progress." });
+  }
+  const userId = res.locals.user.id;
+  const filter = { _id: id, userId, active: true };
+  const previous = await WorkoutSession.findOne(filter).lean();
+  if (!previous) return res.status(404).json({ error: "Active workout not found." });
+  if (previous.stopRequestedAt) return res.json({ workout: previous, canContinue: false });
+  if (stop === true) {
+    const workout = await WorkoutSession.findOneAndUpdate(filter, { $set: { stopRequestedAt: new Date() } }, { returnDocument: "after" });
+    if (!workout) return res.status(409).json({ error: "The workout changed. Reload to see its current state." });
+    return res.json({ workout, canContinue: false });
+  }
+  if (!res.locals.user.verified || !await currentWorkoutAccess(userId, previous.readinessId)) {
+    return res.status(409).json({ error: "This readiness check has ended. Close this workout before starting another." });
+  }
+  const completed = previous.completedExerciseIds ?? [];
+  const planned: { exerciseId: string }[] = previous.plan.steps;
+  if (completedSteps > Math.min(completed.length + 1, planned.length) || (!previous.startedAt && completedSteps !== 0)) {
+    return res.status(409).json({ error: "Start the workout and complete each step in order." });
+  }
+  if (previous.startedAt && completedSteps <= completed.length) return res.json({ workout: previous, canContinue: true });
+  const workout = await WorkoutSession.findOneAndUpdate({ ...filter, stopRequestedAt: { $exists: false }, completedExerciseIds: completed }, {
+    $set: { startedAt: previous.startedAt ?? new Date(), completedExerciseIds: planned.slice(0, completedSteps).map(step => step.exerciseId) },
+  }, { returnDocument: "after" });
+  if (!workout) return res.status(409).json({ error: "The workout changed in another tab. Reload to continue." });
+  res.json({ workout, canContinue: true });
 });
 
 playerTraining.post("/workouts/:id/complete", async (req, res) => {
@@ -216,16 +274,19 @@ playerTraining.post("/workouts/:id/complete", async (req, res) => {
   const plannedIds = previous.plan.steps.map((step: { exerciseId: string }) => step.exerciseId);
   if (completedExerciseIds.length > plannedIds.length ||
       completedExerciseIds.some((exercise, index) => exercise !== plannedIds[index]) ||
-      (!stopped && completedExerciseIds.length !== plannedIds.length)) {
+      (!stopped && completedExerciseIds.length !== plannedIds.length) ||
+      (previous.active && (completedExerciseIds.length !== previous.completedExerciseIds.length || Boolean(previous.stopRequestedAt) !== stopped))) {
     return res.status(400).json({ error: "Completed exercise IDs must match the workout steps." });
   }
   const workout = await WorkoutSession.findOneAndUpdate({
     ...filter, completedAt: { $exists: false }, stoppedAt: { $exists: false },
+    ...(previous.active ? { completedExerciseIds, stopRequestedAt: { $exists: stopped } } : {}),
   }, {
     $set: { [stopped ? "stoppedAt" : "completedAt"]: new Date(), completedExerciseIds,
-      feedback: { difficulty, fatigue, discomfort, notes } },
+      feedback: { difficulty, fatigue, discomfort, notes } }, $unset: { active: 1 },
   }, { returnDocument: "after" }) ?? await WorkoutSession.findOne(filter);
   if (!workout) return res.status(404).json({ error: "Workout not found." });
+  if (!workout.completedAt && !workout.stoppedAt) return res.status(409).json({ error: "The workout changed. Reload before saving feedback." });
   if (stopped || discomfort !== "No") await ReadinessCheck.deleteMany({ userId: res.locals.user.id });
   res.json({ workout });
 });

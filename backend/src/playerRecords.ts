@@ -43,8 +43,12 @@ export const WorkoutSession = model("WorkoutSession", new Schema({
   programSlug: { type: String, required: true },
   readinessId: { type: Schema.Types.ObjectId, required: true, unique: true },
   plan: { type: Schema.Types.Mixed, required: true },
+  active: Boolean,
+  startedAt: Date,
+  stopRequestedAt: Date,
   completedAt: Date,
   stoppedAt: Date,
   completedExerciseIds: [String],
   feedback: Schema.Types.Mixed,
-}, options).index({ userId: 1, createdAt: -1 }));
+}, options).index({ userId: 1, createdAt: -1 })
+  .index({ userId: 1, programSlug: 1 }, { unique: true, partialFilterExpression: { active: true } }));

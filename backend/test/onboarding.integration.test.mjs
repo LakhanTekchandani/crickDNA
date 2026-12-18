@@ -17,7 +17,7 @@ test("registration, profile and Training API with disposable MongoDB", { skip: !
   const { createApp } = await import("../dist/app.js");
   const { User } = await import("../dist/user.js");
   const { AuthWindow } = await import("../dist/authWindow.js");
-  const { HealthScreening, WorkoutSession } = await import("../dist/playerRecords.js");
+  const { HealthScreening, ReadinessCheck, WorkoutSession } = await import("../dist/playerRecords.js");
   const { programs } = await import("../dist/programs.js");
   const server = createApp("http://localhost:3000").listen(0, "127.0.0.1");
   await once(server, "listening");
@@ -163,11 +163,24 @@ test("registration, profile and Training API with disposable MongoDB", { skip: !
   const generate = () => asPlayer("POST", "player-training/workouts", { readinessId, programSlug });
   assert.match((await generate()).body.error, /pending review/);
   const workout = await WorkoutSession.create({
-    userId: owner, readinessId, programSlug, plan: { steps: [{ exerciseId: "fixture-only" }], reviewVersion: "test" },
+    userId: owner, readinessId, programSlug, active: true, plan: { steps: [{ exerciseId: "fixture-only" }], reviewVersion: "test" },
   });
+  const activePath = `player-training/workouts/active?program=${programSlug}`;
+  const progress = values => asPlayer("PATCH", `player-training/workouts/${workout.id}/progress`, values);
+  assert.equal((await generate()).body.workout._id, workout.id);
+  assert.equal((await asPlayer("GET", activePath)).body.canContinue, true);
+  assert.equal((await progress({ completedSteps: 1 })).status, 409);
+  assert.ok((await progress({ completedSteps: 0 })).body.workout.startedAt);
+  assert.deepEqual((await progress({ completedSteps: 1 })).body.workout.completedExerciseIds, ["fixture-only"]);
+  assert.deepEqual((await progress({ completedSteps: 1 })).body.workout.completedExerciseIds, ["fixture-only"]);
+  assert.deepEqual((await asPlayer("GET", activePath)).body.workout.completedExerciseIds, ["fixture-only"]);
+  await ReadinessCheck.updateOne({ _id: readinessId }, { expiresAt: new Date(0) });
+  assert.equal((await asPlayer("GET", activePath)).body.canContinue, false);
+  assert.equal((await progress({ completedSteps: 1 })).status, 409);
   const feedback = { difficulty: "About right", fatigue: "Low", discomfort: "No", stopped: false, completedExerciseIds: ["fixture-only"] };
   assert.equal((await request("GET", "player-training/workouts")).status, 401);
   assert.equal((await asPlayer("POST", `player-training/workouts/${workout.id}/complete`, feedback)).status, 200);
+  assert.equal((await asPlayer("GET", activePath)).body.workout, null);
   assert.equal((await complete({ ...profile, playingLevel: "District" })).status, 200);
   assert.equal((await asPlayer("GET", "player-training/workouts")).body.workouts.length, 1);
   assert.equal((await asPlayer("POST", "profile/withdraw-health-consent", {})).status, 200);

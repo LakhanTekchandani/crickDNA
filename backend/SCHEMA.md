@@ -40,4 +40,5 @@ with the replacement account ID in the backend environment and redeploy.
 - An enrollment references an account and an active catalog program. Players confirm enrollment after onboarding.
 - Readiness checks expire and reference the latest dated screening. An unresolved safety answer blocks workout generation.
 - A workout references a player, a program and its readiness check. It stores the validated adaptive plan and actual completion separately from the exercise catalog. The Trainer receives bounded history from the preceding 10 days.
+- An active workout is unique per player and program. Starting and completing ordered steps save server checkpoints. The dashboard can reopen the same workout after refresh. If readiness expires or Training access changes, the player can close the session and save feedback. Exercise progress requires a valid readiness check.
 - Private records use the authenticated account ID for ownership checks. Account deletion removes linked player data in a transaction.
