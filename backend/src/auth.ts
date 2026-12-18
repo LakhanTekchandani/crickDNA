@@ -30,12 +30,12 @@ export const requireUser: RequestHandler = async (req, res, next) => {
   const sessionHash = readSession(req.headers.cookie);
   const user = sessionHash && await User.findOne({
     sessionHash, sessionExpiresAt: { $gt: new Date() }
-  }).select("email");
+  }).select("email emailVerifiedAt");
   if (!user) {
     res.status(401).json({ error: "Please log in" });
     return;
   }
-  res.locals.user = { id: user.id, email: user.email };
+  res.locals.user = { id: user.id, email: user.email, verified: Boolean(user.emailVerifiedAt) };
   next();
 };
 
@@ -114,7 +114,7 @@ export function authRouter() {
         }
       }
       res.cookie(cookieName, token, { ...cookieOptions, maxAge: lifetime });
-      res.status(register ? 201 : 200).json({ user: { id: user.id, email: user.email } });
+      res.status(register ? 201 : 200).json({ user: { id: user.id, email: user.email, verified: Boolean(user.emailVerifiedAt) } });
     };
   }
 

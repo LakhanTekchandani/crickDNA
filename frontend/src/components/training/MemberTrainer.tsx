@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import styles from "./Training.module.css";
+import { WorkoutFlow } from "../player/WorkoutFlow";
 
 type Turn = { source?: "ai" | "preset" } & (
   | { action: "ask"; key: string; question: string }
@@ -97,6 +98,7 @@ export function MemberTrainer({ program }: { program?: string }) {
           {turn.action === "recommend" && <h3>{turn.program.name}</h3>}
           <p>{turn.message}</p>
           {turn.action === "recommend" && <Link className={styles.link} href={`/training/${turn.program.slug}`}>Review program details</Link>}
+          {turn.action === "recommend" && <WorkoutFlow program={turn.program} />}
         </div>
       )}
       {busy && <p role="status">Getting the next step…</p>}

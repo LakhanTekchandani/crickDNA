@@ -5,6 +5,7 @@ const userSchema = new Schema({
   passwordHash: { type: String, required: true, select: false },
   sessionHash: { type: String, select: false },
   sessionExpiresAt: { type: Date, select: false },
+  emailVerifiedAt: Date,
   trainingAccessUntil: { type: Date, select: false }
 }, { timestamps: true });
 

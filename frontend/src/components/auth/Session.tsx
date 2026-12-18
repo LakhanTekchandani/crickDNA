@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { clearAssessmentDraft } from "@/lib/assessmentDraft";
 
-type User = { id: string; email: string };
+type User = { id: string; email: string; verified: boolean };
 type Action = "login" | "register" | "logout";
 type Session = {
   user: User | null;

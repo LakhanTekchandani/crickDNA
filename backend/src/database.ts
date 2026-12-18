@@ -2,6 +2,7 @@ import { AuthWindow } from "./authWindow.js";
 import { Assessment } from "./assessments.js";
 import { Inquiry } from "./contact.js";
 import { Profile } from "./profile.js";
+import { Enrollment, HealthScreening, OnboardingDraft, ReadinessCheck, WorkoutSession } from "./playerRecords.js";
 import { User } from "./user.js";
 import { setServers } from "node:dns";
 import { existsSync } from "node:fs";
@@ -48,6 +49,6 @@ async function initialize() {
     throw new Error("MongoDB connection failed. Check URI and Atlas network access.");
   }
 
-  await Promise.all([AuthWindow.init(), User.init(), Profile.init(), Assessment.init(), Inquiry.init()]);
+  await Promise.all([AuthWindow.init(), User.init(), Profile.init(), Assessment.init(), Inquiry.init(), Enrollment.init(), HealthScreening.init(), OnboardingDraft.init(), ReadinessCheck.init(), WorkoutSession.init()]);
   mongoose.connection.once("disconnected", () => { pending = undefined; });
 }

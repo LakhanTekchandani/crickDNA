@@ -8,6 +8,9 @@ export const battingOrders = ["Top Order", "Middle Order", "Lower Order"];
 
 export const Profile = model("Profile", new Schema({
   userId: { type: Schema.Types.ObjectId, ref: "User", required: true, unique: true },
+  details: Schema.Types.Mixed,
+  completedAt: Date,
+  confirmedAgeAt: Date,
   role: { type: String, required: true, enum: roles },
   level: { type: String, required: true, enum: levels },
   battingOrder: { type: String, enum: battingOrders }
