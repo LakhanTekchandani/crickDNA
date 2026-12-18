@@ -1,6 +1,6 @@
 import { Router, type RequestHandler } from "express";
 import { model, Schema } from "mongoose";
-import { requireUser } from "./auth.js";
+import { requireUser, requireVerified } from "./auth.js";
 import { evaluate, goals, levels, pain, roles } from "./evaluate.js";
 import { interpretOpening } from "./assessmentOpening.js";
 import { programs } from "./programs.js";
@@ -75,7 +75,7 @@ assessments.post("/preview", readAnswers, (_req, res) => {
   }
 });
 
-assessments.use(requireUser);
+assessments.use(requireUser, requireVerified);
 assessments.post("/interpret", interpretOpening);
 assessments.post("/", readConfirmedResult, async (req, res) => {
   const state: ReturnType<typeof evaluate> = res.locals.state;

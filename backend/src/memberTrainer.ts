@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { requireUser } from "./auth.js";
+import { requireUser, requireVerified } from "./auth.js";
 import { AuthWindow } from "./authWindow.js";
 import { Profile } from "./profile.js";
 import { programs } from "./programs.js";
@@ -54,7 +54,7 @@ function validDecision(value: unknown, missing: Question[]) {
 
 export const memberTrainer = Router();
 
-memberTrainer.post("/", requireUser, async (req, res) => {
+memberTrainer.post("/", requireUser, requireVerified, async (req, res) => {
   const userId = res.locals.user.id;
   if (!await hasTrainingAccess(userId)) {
     res.status(403).json({ error: "An active training subscription is required." });
@@ -89,17 +89,18 @@ memberTrainer.post("/", requireUser, async (req, res) => {
     return;
   }
 
-  const profile = await Profile.findOne({ userId }).select("role level battingOrder").lean();
-  const role = profile?.role ?? answers.role;
+  const profile = await Profile.findOne({ userId }).select("role level battingOrder details").lean();
+  const savedRole = profile?.details?.cricketRole;
+  const role = savedRole === "Batsman" ? "Batter" : (savedRole ?? profile?.role ?? answers.role);
   if (role && role !== "Batter") {
     res.json({ action: "no-match", message: noMatch, source });
     return;
   }
 
   const missing = questionKeys.filter(key => !answers[key] &&
-    !(key === "role" && profile?.role) &&
-    !(key === "experience" && profile?.level) &&
-    !(key === "battingOrder" && profile?.battingOrder));
+    !(key === "role" && (savedRole || profile?.role)) &&
+    !(key === "experience" && (profile?.details?.playingLevel || profile?.level)) &&
+    !(key === "battingOrder" && (profile?.details?.battingPosition || profile?.battingOrder)));
   if (!role) {
     ask("role");
     return;
@@ -155,7 +156,10 @@ memberTrainer.post("/", requireUser, async (req, res) => {
           {
             role: "user",
             content: JSON.stringify({
-              profile: { role: profile?.role, level: profile?.level, battingOrder: profile?.battingOrder },
+              profile: {
+                role, level: profile?.details?.playingLevel ?? profile?.level,
+                battingOrder: profile?.details?.battingPosition ?? profile?.battingOrder,
+              },
               answers, available_questions: missing,
               selected_program: programs.find(program => program.slug === req.body?.program)?.slug,
               programs: programs.map(({ slug, name, goal, description }) => ({ slug, name, goal, description })),

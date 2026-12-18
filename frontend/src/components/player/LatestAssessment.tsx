@@ -22,7 +22,7 @@ function SavedAssessment() {
 
 export function LatestAssessment() {
   const { user } = useSession();
-  if (!user) return null;
+  if (!user || user.verificationRequired) return null;
   return <section className={styles.sheet + " mb-10"} aria-labelledby="latest-assessment">
     <h2 id="latest-assessment">Latest saved assessment</h2>
     <SavedAssessment key={user.id} />

@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Mail, Eye, EyeOff, ArrowUpRight } from "lucide-react";
 import { useSession } from "./Session";
 import { getProgramPreview } from "@/lib/training";
+import { accountRequest, rememberDestination } from "@/lib/accountFlow";
 import styles from "./Account.module.css";
 
 export function AuthForm({ signup = false }: { signup?: boolean }) {
@@ -15,28 +16,51 @@ export function AuthForm({ signup = false }: { signup?: boolean }) {
   const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [policy, setPolicy] = useState<{ terms: string | null; privacy: string | null; signupAvailable: boolean }>();
+  const [policyError, setPolicyError] = useState(false);
+  const pending = useRef(false);
+  useEffect(() => {
+    if (signup) void accountRequest<typeof policy>("auth/config").then(setPolicy, () => setPolicyError(true));
+  }, [signup]);
   const action = signup ? "Create account" : "Log in";
   const alternate = signup ? "/login" : "/signup";
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy) return;
+    if (pending.current) return;
     const data = new FormData(event.currentTarget);
+    const email = String(data.get("email")).trim();
+    const password = String(data.get("password"));
+    if (signup && password !== data.get("confirmPassword")) {
+      setError("Passwords must match.");
+      return;
+    }
+    pending.current = true;
     setBusy(true);
     setError("");
+    setMessage("");
     try {
-      await authenticate(signup ? "register" : "login", {
-        email: String(data.get("email")).trim(),
-        password: String(data.get("password")),
-      });
-      const query = new URLSearchParams(window.location.search);
-      const from = query.get("from");
-      const program = getProgramPreview(query.get("program"));
-      const training = program ? `/training?program=${program.slug}#training-access` : "/training#training-access";
-      router.replace(from === "assessment-result" ? "/assessment/result" : from === "assessment" ? "/assessment" : from === "training" ? training : "/dashboard");
+      const next = rememberDestination();
+      if (signup) {
+        const result = await accountRequest<{ message: string }>("auth/register", "POST", {
+          email, password, fullName: String(data.get("fullName")),
+          termsAccepted: data.has("termsAccepted"), privacyAcknowledged: data.has("privacyAcknowledged"),
+        });
+        setMessage(result.message);
+      } else {
+        const account = await authenticate("login", { email, password });
+        if (account?.verificationRequired) {
+          router.replace("/verify-email");
+        } else {
+          const profile = await accountRequest<{ completed: boolean }>("profile/draft").catch(() => null);
+          router.replace(profile && !profile.completed ? "/onboarding" : next);
+        }
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Please try again.");
     } finally {
+      pending.current = false;
       setBusy(false);
     }
   }
@@ -55,13 +79,16 @@ export function AuthForm({ signup = false }: { signup?: boolean }) {
             <div className="space-y-5">
               <h1>Signed in</h1>
               <p className="break-all">{user.email}</p>
-              <Link className={styles.primary} href="/training">
-                Explore training
+              <Link className={styles.primary} href={user.verificationRequired ? "/verify-email" : "/onboarding"}>
+                {user.verificationRequired ? "Verify email" : "Continue to profile"}
               </Link>
             </div>
           ) : (
             <form onSubmit={submit} className="grid gap-5">
               <h1>{signup ? "Create your account" : "Welcome back"}</h1>
+              {signup && <label className="grid gap-2 font-semibold">Full name
+                <input className="rounded-lg px-4" name="fullName" autoComplete="name" required minLength={2} maxLength={100} />
+              </label>}
               <label className="grid gap-2 font-semibold">
                 Email address
                 <div className="relative">
@@ -107,6 +134,20 @@ export function AuthForm({ signup = false }: { signup?: boolean }) {
                   </p>
                 )}
               </div>
+              {signup ? (
+                <>
+                  <label className="grid gap-2 font-semibold">Confirm password
+                    <input className="rounded-lg px-4" name="confirmPassword" type={visible ? "text" : "password"} autoComplete="new-password" required maxLength={256} />
+                  </label>
+                  {policy?.terms && policy.privacy && policy.signupAvailable ? (
+                    <div className="grid gap-3">
+                      <label className="flex items-start gap-2"><input name="termsAccepted" type="checkbox" required /> <span>I accept the <a className="underline" href={policy.terms} target="_blank" rel="noreferrer">Terms</a>.</span></label>
+                      <label className="flex items-start gap-2"><input name="privacyAcknowledged" type="checkbox" required /> <span>I acknowledge the <a className="underline" href={policy.privacy} target="_blank" rel="noreferrer">Privacy Notice</a>.</span></label>
+                    </div>
+                  ) : <p role="status">{policy || policyError ? "Registration is temporarily unavailable." : "Loading registration notices…"}</p>}
+                </>
+              ) : <Link className="underline" href="/forgot-password">Forgot password?</Link>}
+              {message && <p role="status">{message} If you took an assessment, return to this tab after verifying to keep your result. <Link className="underline" href="/verify-email">Resend verification</Link></p>}
               {error && (
                 <p role="alert" className="text-red-200">
                   {error}
@@ -114,7 +155,7 @@ export function AuthForm({ signup = false }: { signup?: boolean }) {
               )}
               <button
                 type="submit"
-                disabled={busy || loading}
+                disabled={busy || loading || (signup && (!policy?.terms || !policy.privacy || !policy.signupAvailable))}
                 className={styles.primary}
               >
                 {busy ? "Please wait…" : action} <ArrowUpRight size={18} />

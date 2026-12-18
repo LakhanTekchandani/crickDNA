@@ -68,7 +68,7 @@ export function AssessmentFlow({ chat = false }: { chat?: boolean }) {
   if (!draft) return <p role="status">Loading your assessment…</p>;
   const { answers, hints } = draft;
   const state = evaluate(answers, hints);
-  const canUseAI = chat && Boolean(user);
+  const canUseAI = chat && Boolean(user && !user.verificationRequired);
   const { program, role, level, goal, limitation } = state;
   const stage = state.paused
     ? "Paused"

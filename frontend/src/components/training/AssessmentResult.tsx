@@ -39,7 +39,7 @@ export function AssessmentResult() {
 
   const { role, level, goal, limitation, assessedAt } = result;
   const program = getProgramPreview(result.programSlug);
-  const safeToSave = Boolean(user);
+  const safeToSave = Boolean(user && !user.verificationRequired);
   const retake = () => clearAssessmentDraft();
 
   async function save(event: FormEvent<HTMLFormElement>) {
@@ -91,9 +91,9 @@ export function AssessmentResult() {
         {loading ? <p role="status">Checking your session…</p> :
           !user ? <>
             <Link href="/signup?from=assessment-result" className={styles.primary}>Create a free account</Link>
-            <p>After signup, you can review this result and choose whether to save it. Your role and level can prefill a new dashboard profile.</p>
+            <p>You can review your assessment answers during onboarding and choose whether to save this result.</p>
             <Link href="/login?from=assessment-result" className={styles.link}>Already registered? Log in</Link>
-          </> :
+          </> : user.verificationRequired ? <Link href="/verify-email" className={styles.primary}>Verify email to save</Link> :
             <Link href={program ? `/training?program=${program.slug}#training-access` : "/training"} className={styles.primary}>
               {program ? "Start recommended program" : "Explore training programs"}
             </Link>}
